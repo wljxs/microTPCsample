@@ -1,0 +1,257 @@
+{
+  "detectors": [
+    {
+      "id": 1,
+      "name": "Tracker1",
+      "role": "Tracker",
+      "type": "planar",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0
+      ],
+      "readoutPlanes": {
+        "0": {
+          "angle": 0.0,
+          "pitch": 0.4,
+          "num": 256
+        },
+        "1": {
+          "angle": 90.0,
+          "pitch": 0.4,
+          "num": 256
+        }
+      },
+      "Algorithms": {
+        "WaveformProcessor": {},
+        "ClusterBuilder": {
+          "minMaxAmp": 200.0
+        },
+        "ClusterReconstructor": {}
+      }
+    },
+    {
+      "id": 2,
+      "name": "Tracker2",
+      "role": "Tracker",
+      "type": "planar",
+      "position": [
+        0.9150092021,
+        -1.850638956,
+        600
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0005020697668
+      ],
+      "readoutPlanes": {
+        "0": {
+          "angle": 0.0,
+          "pitch": 0.4,
+          "num": 256
+        },
+        "1": {
+          "angle": 90.0,
+          "pitch": 0.4,
+          "num": 256
+        }
+      },
+      "Algorithms": {
+        "WaveformProcessor": {},
+        "ClusterBuilder": {
+          "minMaxAmp": 200.0
+        },
+        "ClusterReconstructor": {}
+      }
+    },
+    {
+      "id": 3,
+      "name": "Tracker3",
+      "role": "Tracker",
+      "type": "planar",
+      "position": [
+        0.3182710327,
+        -1.090067152,
+        1400
+      ],
+      "rotation": [
+        0,
+        0,
+        0.002793181812
+      ],
+      "readoutPlanes": {
+        "0": {
+          "angle": 0.0,
+          "pitch": 0.4,
+          "num": 256
+        },
+        "1": {
+          "angle": 90.0,
+          "pitch": 0.4,
+          "num": 256
+        }
+      },
+      "Algorithms": {
+        "WaveformProcessor": {},
+        "ClusterBuilder": {
+          "minMaxAmp": 200.0
+        },
+        "ClusterReconstructor": {}
+      }
+    },
+    {
+      "id": 10,
+      "name": "planarURGroove",
+      "role": "DeConv",
+      "type": "planar",
+      "position": [
+        -0.803160,
+        3.148951,
+        326.084882
+      ],
+      "rotation": [
+        0.3489,
+        0.01144,
+        -0.00942
+      ],
+      "readoutPlanes": {
+        "0": {
+          "angle": 0.0,
+          "pitch": 0.4,
+          "num": 256
+        },
+        "1": {
+          "angle": 90.0,
+          "pitch": 0.4,
+          "num": 256
+        }
+      },
+      "Algorithms": {
+        "WaveformProcessor": {
+          "mode": "DeConv"
+        },
+        "ClusterBuilder": {
+          "maxGap": 1,
+          "minClusterSize": 1,
+          "maxClusterSize": 10
+        },
+        "ClusterReconstructor": {
+          "method": "CC"
+        }
+      }
+    }
+  ],
+  "deconvCommon": {
+    "matrixFile": "../../analysis_t0_study/result/338t/t0_development/TotalReadoutMatrix.root",
+    "delayMapFile": "DeconvDelay_t0.root",
+    "deconvFile": "DeConvInfo.root",
+    "analysisFile": "DeconvAnalysis_t0.root",
+    "plotFile": "DeconvPlots_t0.root",
+    "useScintillatorT1": true,
+    "waveformScale": 4200.0,
+    "electronicsSampleInterval": 25.0,
+    "maxEvents": 0,
+    "cuts": {
+      "pitchwidth": [
+        0.4,
+        0.4
+      ],
+      "thickness": 5.0,
+      "z_ref_position": 2.5,
+      "rnormlim": [
+        0.5,
+        0.5
+      ],
+      "clusterMinEnergy": [
+        300,
+        410
+      ],
+      "clusterMinMaxAmp": 40,
+      "clusterChi2ReLimit": 0.18,
+      "clusterMinTierCharge": 3,
+      "vdrift": 0.0458588,
+      "voltage": 500,
+      "fit_point": [7, 22]
+    }
+  },
+  "scripts": [
+    {
+      "name": "Track Analysis",
+      "type": "TrackAnalysis",
+      "enabled": true,
+      "config": {
+        "saveValidationData": true,
+        "progressInterval": 10000
+      }
+    },
+    {
+      "name": "Deconv Delay Calibration",
+      "type": "DeconvDelayScript_AIinit",
+      "enabled": true,
+      "config": {
+        "delayScanMin": 0.0,
+        "delayScanMax": 125.0,
+        "delayScanStep": 1.0,
+        "delayCalibrationMinHits": 20,
+        "usePerStripDelay": false,
+        "useRelativeChannelDelay": true
+      }
+    },
+    {
+      "name": "Deconv NNLS",
+      "type": "DeconvNNLSScript_AIinit",
+      "enabled": true,
+      "config": {
+        "clusterMaxSize": 10,
+        "progressInterval": 1000
+      }
+    },
+    {
+      "name": "Deconv Alignment and Covariance",
+      "type": "DeconvAlignScript_AIinit",
+      "enabled": true,
+      "config": {
+        "clusterSelectionWindow": 5.0,
+        "alignmentRefineNSigma": 5.0,
+        "alignmentMaxIterations": 10,
+        "alignmentZRange": 100.0,
+        "alignmentPositionTolerance": 0.001,
+        "alignmentZTolerance": 0.005,
+        "alignmentRotationTolerance": 1e-05,
+        "alignmentCovarianceTolerance": 0.001,
+        "alignmentChi2Tolerance": 0.0001,
+        "requireBothDirections": true
+      }
+    },
+    {
+      "name": "Deconv Result Plots",
+      "type": "DeconvPlotScript_AIinit",
+      "enabled": true,
+      "config": {
+        "drawMaxEvents": 10
+      }
+    },
+    {
+      "name": "Track-Guided MAP-NNLS",
+      "type": "TrackGuidedMAPNNLS_AIinit",
+      "enabled": false,
+      "config": {
+        "fit_point": [7, 8],
+        "outputFile": "../study/338t/TrackGuidedMAPNNLS_t1plateau_uniform_AIinit.root",
+        "lambda": [0.0, 0.01, 0.02, 0.05, 0.10],
+        "priorWidthMm": 0.35,
+        "iterations": 5,
+        "maxTracksPerDirection": 0
+      }
+    }
+  ],
+  "useRawStripMapping": true,
+  "rawFile": "../raw/run338_t.root",
+  "geometryMapFile": "../raw/Geometry.json"
+}
