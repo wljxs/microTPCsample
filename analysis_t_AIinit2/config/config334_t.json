@@ -176,7 +176,12 @@
       "clusterChi2ReLimit": 0.18,
       "clusterMinTierCharge": 4,
       "vdrift": 0.0230662,
-      "fit_point": [22, 22]
+      "fit_point": [
+        22,
+        22
+      ],
+      "maxFwhmSamples": 0,
+      "maxRiseSamples": 0
     }
   },
   "scripts": [
@@ -207,7 +212,7 @@
       "type": "DeconvNNLSScript_AIinit",
       "enabled": true,
       "config": {
-        "clusterMaxSize": 10,
+        "clusterMaxSize": 0,
         "progressInterval": 1000
       }
     },
@@ -238,6 +243,6 @@
     }
   ],
   "useRawStripMapping": true,
-  "rawFile": "../raw/run334_t.root",
+  "rawFile": "../raw/t1_plateau/run334_t.root",
   "geometryMapFile": "../raw/Geometry.json"
 }

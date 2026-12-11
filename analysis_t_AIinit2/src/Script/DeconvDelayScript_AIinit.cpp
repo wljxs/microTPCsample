@@ -114,9 +114,9 @@ bool DeconvDelayScript_AIinit::Execute() {
                                                     trackTree->GetEntries())
                                : trackTree->GetEntries();
 
-  DeconvInit::ScintillatorShiftData shiftData;
+  std::vector<double> eventTimeShift;
   if (m_useScintillatorT1 &&
-      !DeconvInit::ComputeScintillatorTimeShifts(*parser, shiftData)) {
+      !DeconvInit::LoadEventTimeShifts(*parser, eventTimeShift)) {
     return false;
   }
 
@@ -131,28 +131,15 @@ bool DeconvDelayScript_AIinit::Execute() {
   delaySettings.minimumHits = m_delayCalibrationMinHits;
   delaySettings.outputFile = delayPath;
   if (m_useScintillatorT1) {
-    delaySettings.eventTimeShiftNs = &shiftData.eventTimeShift;
+    delaySettings.eventTimeShiftNs = &eventTimeShift;
   }
   delaySettings.usePerStripDelay = m_usePerStripDelay;
   delaySettings.useRelativeChannelDelay = m_useRelativeChannelDelay;
 
   DeconvDelayCalibration::Result delayResult;
-  if (!DeconvDelayCalibration::Calibrate(*parser, *trackTree, deconvs, pedestal,
-                                         response, m_cuts, delaySettings,
-                                         delayResult)) {
-    return false;
-  }
-
-  // 将 scope 文件 t1 中位数统一存入 DeconvDelay_t0.root，供下游 NNLS / MAP-NNLS 共用。
-  if (m_useScintillatorT1) {
-    TFile delayFile(delayPath.c_str(), "UPDATE");
-    if (delayFile.IsZombie()) return false;
-    if (!DeconvInit::WriteScopeFileTimingTree(delayFile, shiftData)) {
-      return false;
-    }
-    delayFile.Close();
-  }
-  return true;
+  return DeconvDelayCalibration::Calibrate(*parser, *trackTree, deconvs,
+                                           pedestal, response, m_cuts,
+                                           delaySettings, delayResult);
 }
 
 REGISTER_SCRIPT("DeconvDelayScript_AIinit", DeconvDelayScript_AIinit);

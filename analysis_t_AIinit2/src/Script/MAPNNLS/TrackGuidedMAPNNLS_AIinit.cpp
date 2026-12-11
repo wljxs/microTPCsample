@@ -326,16 +326,9 @@ bool TrackGuidedMAPNNLS_AIinit::Execute() {
     }
 
     std::vector<double> eventShift;
-    if (nnls.value("useScintillatorT1", false)) {
-        DeconvInit::ScintillatorShiftData shiftData;
-        const bool loadedFromDelay =
-            savedDelay.Get<TTree>("scopeFileTiming") != nullptr &&
-            DeconvInit::LoadScintillatorTimeShifts(*GetParser(), savedDelay, shiftData);
-        if (!loadedFromDelay &&
-            !DeconvInit::LoadScintillatorTimeShifts(*GetParser(), savedWaves, shiftData)) {
-            return false;
-        }
-        eventShift = std::move(shiftData.eventTimeShift);
+    if (nnls.value("useScintillatorT1", false) &&
+        !DeconvInit::LoadEventTimeShifts(*GetParser(), eventShift)) {
+        return false;
     }
 
     TFile savedTracks(analysisFile.c_str(), "READ");

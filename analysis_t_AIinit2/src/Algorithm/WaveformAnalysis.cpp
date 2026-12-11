@@ -16,7 +16,9 @@ bool AnalyzeWaveformFeatures(
     double t0_ns,
     StripHitDeconv* sh,
     double sampleInterval,
-    double* peakTime_ns)
+    double* peakTime_ns,
+    int maxFwhmSamples,
+    int maxRiseSamples)
 {
   const size_t nSamples = waveform.size();
   if (nSamples == 0) return false;
@@ -54,7 +56,8 @@ bool AnalyzeWaveformFeatures(
   for (size_t j = peakIdx; j < nSamples; ++j) {
     if ((smooth[j] - baseline) < halfHeight) { rightIdx = static_cast<int>(j); break; }
   }
-  if (leftIdx >= rightIdx || leftIdx < 0 || rightIdx < 0 || (rightIdx - leftIdx) > 13) return false;
+  if (leftIdx >= rightIdx || leftIdx < 0 || rightIdx < 0 ||
+      (maxFwhmSamples > 0 && (rightIdx - leftIdx) > maxFwhmSamples)) return false;
 
   // 6. 上升时间 (10% → 90%)
   double risetimeindex1 = static_cast<double>(nSamples), risetimeindex2 = 0;
@@ -68,7 +71,8 @@ bool AnalyzeWaveformFeatures(
       risetimeindex2 = j; break;
     }
   }
-  if (risetimeindex1 > risetimeindex2 || (risetimeindex2-risetimeindex1)>7) return false;
+  if (risetimeindex1 > risetimeindex2 ||
+      (maxRiseSamples > 0 && (risetimeindex2 - risetimeindex1) > maxRiseSamples)) return false;
 
   // 7. 过阈时间 (50% 前沿穿越 + 线性插值)
   const double targetY = baseline + (peakAmpD - baseline) * 0.5;

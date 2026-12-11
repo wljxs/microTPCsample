@@ -224,7 +224,8 @@ bool Calibrate(
             AnalysisUtils::DelaySignal(raw.adc, eventShift / settings.sampleInterval);
         StripHitDeconv feature{};
         if (!AnalyzeWaveformFeatures(waveform, noise, 0., &feature,
-                                     settings.sampleInterval))
+                                     settings.sampleInterval, nullptr,
+                                     cuts.maxFwhmSamples, cuts.maxRiseSamples))
           continue;
         stripMean[raw.type][raw.stripID - 1].Add(waveform);
         directionMean[raw.type].Add(waveform);

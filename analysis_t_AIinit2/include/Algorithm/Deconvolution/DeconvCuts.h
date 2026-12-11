@@ -31,6 +31,8 @@ struct DeconvCuts {
 
     // === StripHit 级 cut ===
     double rnormlim[2]      = {0.5, 0.5};   // [X, Y] 反卷积拟合 rnorm 上限
+    int    maxFwhmSamples   = 13;           // 单条波形 FWHM 上限（采样点数，<=0 表示不限制）
+    int    maxRiseSamples   = 7;            // 单条波形 10%-90% 上升时间上限（采样点数，<=0 表示不限制）
 
     // === Cluster 级 cut ===
     int    clusterMinEnergy[2]  = {300, 410}; // [X, Y] cluster 最小能量
@@ -85,6 +87,8 @@ struct DeconvCuts {
             rnormlim[0] = c["rnormlim"][0].get<double>();
             rnormlim[1] = c["rnormlim"][1].get<double>();
         }
+        maxFwhmSamples = c.value("maxFwhmSamples", maxFwhmSamples);
+        maxRiseSamples = c.value("maxRiseSamples", maxRiseSamples);
 
         // Cluster 级 cut
         if (c.contains("clusterMinEnergy") && c["clusterMinEnergy"].is_array() && c["clusterMinEnergy"].size() >= 2) {
@@ -111,7 +115,9 @@ struct DeconvCuts {
                   << ", delayindex: " << delayindex << ", fit_point: [" << fit_point[0]
                   << ", " << fit_point[1] << "]" << std::endl;
         std::cout << "  --- cuts ---" << std::endl;
-        std::cout << "  rnormlim: [" << rnormlim[0] << ", " << rnormlim[1] << "]" << std::endl;
+        std::cout << "  rnormlim: [" << rnormlim[0] << ", " << rnormlim[1] << "]"
+                  << ", maxFwhmSamples: " << maxFwhmSamples
+                  << ", maxRiseSamples: " << maxRiseSamples << std::endl;
         std::cout << "  clusterMinEnergy: [" << clusterMinEnergy[0] << ", " << clusterMinEnergy[1] << "]" << std::endl;
         std::cout << "  clusterMinMaxAmp: " << clusterMinMaxAmp
                   << ", clusterChi2ReLimit: " << clusterChi2ReLimit

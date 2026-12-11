@@ -54,7 +54,7 @@ void DeconvNNLSScript_AIinit::ApplyMergedConfig() const {
 bool DeconvNNLSScript_AIinit::Validate() const {
   ApplyMergedConfig();
   if (!(m_waveformScale > 0.) || !(m_electronicsSampleInterval > 0.) ||
-      m_clusterMaxSize < 1 || m_cuts.fit_point[0] <= 0 ||
+      m_clusterMaxSize < 0 || m_cuts.fit_point[0] <= 0 ||
       m_cuts.fit_point[1] <= 0) {
     std::cerr << "DeconvNNLSScript_AIinit: invalid configuration.\n";
     return false;
@@ -119,13 +119,10 @@ bool DeconvNNLSScript_AIinit::Execute() {
       delayMap{};
   if (!DeconvInit::LoadDelayMap(delayPath, delayMap)) return false;
 
-  DeconvInit::ScintillatorShiftData shiftData;
-  if (m_useScintillatorT1) {
-    TFile delayFile(delayPath.c_str(), "READ");
-    if (delayFile.IsZombie()) return false;
-    if (!DeconvInit::LoadScintillatorTimeShifts(*parser, delayFile, shiftData)) {
-      return false;
-    }
+  std::vector<double> eventTimeShift;
+  if (m_useScintillatorT1 &&
+      !DeconvInit::LoadEventTimeShifts(*parser, eventTimeShift)) {
+    return false;
   }
 
   int eventID = 0;
@@ -141,11 +138,6 @@ bool DeconvNNLSScript_AIinit::Execute() {
       DeconvInit::ResolveOutputPath(GetOutputDir(), m_deconvFile);
   TFile fDeconv(deconvFile.c_str(), "RECREATE");
   if (fDeconv.IsZombie()) return false;
-
-  // 兼容旧下游脚本：同时在 DeConvInfo.root 保留一份 scopeFileTiming。
-  if (m_useScintillatorT1) {
-    DeconvInit::WriteScopeFileTimingTree(fDeconv, shiftData);
-  }
 
   int dutID = 0;
   int clusternum[2]{};
@@ -176,11 +168,11 @@ bool DeconvNNLSScript_AIinit::Execute() {
     double eventShift = 0.;
     if (m_useScintillatorT1) {
       if (eventID < 0 ||
-          eventID >= static_cast<int>(shiftData.eventTimeShift.size()) ||
-          !std::isfinite(shiftData.eventTimeShift[eventID])) {
+          eventID >= static_cast<int>(eventTimeShift.size()) ||
+          !std::isfinite(eventTimeShift[eventID])) {
         continue;
       }
-      eventShift = shiftData.eventTimeShift[eventID];
+      eventShift = eventTimeShift[eventID];
     }
     const auto rawMap = parser->LoadEvent(eventID);
     for (const auto& detector : deconvs) {
@@ -213,7 +205,9 @@ bool DeconvNNLSScript_AIinit::Execute() {
         const double delay = delayMap[raw.type][raw.stripID - 1] + eventShift;
         const double delaySamples = delay / m_electronicsSampleInterval;
         if (!AnalyzeWaveformFeatures(raw.adc, noise, delay, &strip,
-                                     m_electronicsSampleInterval) ||
+                                     m_electronicsSampleInterval, nullptr,
+                                     m_cuts.maxFwhmSamples,
+                                     m_cuts.maxRiseSamples) ||
             delaySamples < 0. ||
             delaySamples + fitPoints > raw.adc.size()) {
           ++waveformRejected[raw.type];
@@ -253,9 +247,11 @@ bool DeconvNNLSScript_AIinit::Execute() {
         std::vector<ClusterDeconv> clusters;
         ClusterStripHits(strips[type], detector->GetBadStripMask(), m_cuts,
                          eventID, type, validClusterCount, clusters);
-        for (auto& cluster : clusters) {
-          if (cluster.size > m_clusterMaxSize && cluster.isValid) {
-            cluster.isValid = false;
+        if (m_clusterMaxSize > 0) {
+          for (auto& cluster : clusters) {
+            if (cluster.size > m_clusterMaxSize && cluster.isValid) {
+              cluster.isValid = false;
+            }
           }
         }
         for (const auto& cluster : clusters) {

@@ -128,168 +128,26 @@ bool LoadDeconvPedestals(
   return true;
 }
 
-bool ComputeScintillatorTimeShifts(RawDataParser& parser,
-                                   ScintillatorShiftData& output) {
-  output = ScintillatorShiftData{};
+bool LoadEventTimeShifts(RawDataParser& parser,
+                         std::vector<double>& eventTimeShift) {
   const auto scintillatorTimings = parser.LoadScintillatorTimings();
   if (scintillatorTimings.size() !=
       static_cast<size_t>(parser.GetTotalEvents())) {
-    std::cerr << "DeconvInit: t1 or scope_file_index missing.\n";
+    std::cerr << "DeconvInit: t1 branch missing or misaligned.\n";
     return false;
   }
 
-  constexpr double kSegmentJumpThresholdNs = 12.0;
-  constexpr double kMaxValidShiftNs = 13.5;
-
-  std::map<int, std::vector<double>> scopeTimes;
-  for (const auto& timing : scintillatorTimings) {
-    if (std::isfinite(timing.t1)) {
-      ++output.scopeFileCounts[timing.scopeFileIndex];
-      if (timing.scopeFileIndex >= 0) {
-        scopeTimes[timing.scopeFileIndex].push_back(timing.t1);
-      }
-    }
-  }
-
-  // 按 scopeFileIndex 顺序合并连续零点平台，消除单文件（N=50）中位数的统计涨落。
-  struct PlateauSegment {
-    std::vector<int> fileIndices;
-    std::vector<double> values;
-    double anchorMedian = 0.;
-  };
-  std::vector<PlateauSegment> segments;
-  for (auto& [fileIndex, times] : scopeTimes) {
-    if (times.size() < 10) continue;
-    std::vector<double> sorted = times;
-    const size_t middle = sorted.size() / 2;
-    std::nth_element(sorted.begin(), sorted.begin() + middle, sorted.end());
-    const double fileMedian = sorted[middle];
-    if (segments.empty() ||
-        std::abs(fileMedian - segments.back().anchorMedian) >
-            kSegmentJumpThresholdNs) {
-      PlateauSegment seg;
-      seg.anchorMedian = fileMedian;
-      segments.push_back(std::move(seg));
-    }
-    segments.back().fileIndices.push_back(fileIndex);
-    segments.back().values.insert(segments.back().values.end(),
-                                  times.begin(), times.end());
-  }
-
-  for (size_t segIdx = 0; segIdx < segments.size(); ++segIdx) {
-    auto& seg = segments[segIdx];
-    std::sort(seg.values.begin(), seg.values.end());
-    const size_t n = seg.values.size();
-    const size_t idx01 = std::min(n - 1, static_cast<size_t>(0.01 * n));
-    const size_t idx99 = std::min(n - 1, static_cast<size_t>(0.99 * n));
-    const double plateauMid = 0.5 * (seg.values[idx01] + seg.values[idx99]);
-    for (int fileIndex : seg.fileIndices) {
-      output.scopeFileMedian[fileIndex] = plateauMid;
-    }
-    std::cout << "[DeconvInit] t1 plateau " << segIdx << ": files ["
-              << seg.fileIndices.front() << ".." << seg.fileIndices.back()
-              << "] (N=" << n << "), mid=" << plateauMid << " ns\n";
-  }
-
-  output.eventTimeShift.assign(scintillatorTimings.size(),
-                               std::numeric_limits<double>::quiet_NaN());
-  long long rejectedOutliers = 0;
+  eventTimeShift.assign(scintillatorTimings.size(),
+                        std::numeric_limits<double>::quiet_NaN());
+  long long usable = 0;
   for (size_t event = 0; event < scintillatorTimings.size(); ++event) {
-    const auto& timing = scintillatorTimings[event];
-    const auto file = output.scopeFileMedian.find(timing.scopeFileIndex);
-    if (!std::isfinite(timing.t1) || file == output.scopeFileMedian.end()) {
-      continue;
-    }
-    const double shift = timing.t1 - file->second;
-    if (std::abs(shift) > kMaxValidShiftNs) {
-      ++rejectedOutliers;
-      continue;
-    }
-    output.eventTimeShift[event] = shift;
-    ++output.usableEvents;
+    const double t1 = scintillatorTimings[event].t1;
+    if (!std::isfinite(t1)) continue;
+    eventTimeShift[event] = t1;
+    ++usable;
   }
-  std::cout << "[DeconvInit] Scintillator t1: " << output.usableEvents << "/"
-            << output.eventTimeShift.size() << " usable events in "
-            << segments.size() << " plateaus (" << output.scopeFileMedian.size()
-            << " scope files, rejected " << rejectedOutliers
-            << " outliers >" << kMaxValidShiftNs
-            << " ns); shift=t1-plateau mid [ns].\n";
-  return true;
-}
-
-bool WriteScopeFileTimingTree(TFile& file, const ScintillatorShiftData& data) {
-  file.cd();
-  int scopeFile = 0;
-  int fileCount = 0;
-  double fileMedian = 0.;
-  TTree fileTiming("scopeFileTiming", "Scope file t1 zero [ns]");
-  fileTiming.Branch("scopeFileIndex", &scopeFile);
-  fileTiming.Branch("usableEvents", &fileCount);
-  fileTiming.Branch("t1MedianNs", &fileMedian);
-  for (const auto& [index, median] : data.scopeFileMedian) {
-    scopeFile = index;
-    const auto countIt = data.scopeFileCounts.find(index);
-    fileCount = countIt != data.scopeFileCounts.end() ? countIt->second : 0;
-    fileMedian = median;
-    fileTiming.Fill();
-  }
-  fileTiming.Write("", TObject::kOverwrite);
-  return true;
-}
-
-bool LoadScintillatorTimeShifts(RawDataParser& parser,
-                                TFile& timingFile,
-                                ScintillatorShiftData& output) {
-  output = ScintillatorShiftData{};
-  auto* fileTiming = timingFile.Get<TTree>("scopeFileTiming");
-  if (!fileTiming) {
-    std::cerr << "DeconvInit: missing scopeFileTiming tree in "
-              << timingFile.GetName() << '\n';
-    return false;
-  }
-
-  int scopeFile = 0;
-  int fileCount = 0;
-  double fileMedian = 0.;
-  if (fileTiming->SetBranchAddress("scopeFileIndex", &scopeFile) < 0 ||
-      fileTiming->SetBranchAddress("t1MedianNs", &fileMedian) < 0) {
-    std::cerr << "DeconvInit: invalid scopeFileTiming branches.\n";
-    return false;
-  }
-  const bool hasCounts = fileTiming->GetBranch("usableEvents") != nullptr;
-  if (hasCounts) {
-    fileTiming->SetBranchAddress("usableEvents", &fileCount);
-  }
-  for (Long64_t i = 0; i < fileTiming->GetEntries(); ++i) {
-    if (fileTiming->GetEntry(i) <= 0 || !std::isfinite(fileMedian)) {
-      return false;
-    }
-    output.scopeFileMedian[scopeFile] = fileMedian;
-    if (hasCounts) output.scopeFileCounts[scopeFile] = fileCount;
-  }
-  fileTiming->ResetBranchAddresses();
-
-  const auto scintillatorTimings = parser.LoadScintillatorTimings();
-  if (scintillatorTimings.size() !=
-      static_cast<size_t>(parser.GetTotalEvents())) {
-    std::cerr << "DeconvInit: t1 or scope_file_index missing.\n";
-    return false;
-  }
-
-  constexpr double kMaxValidShiftNs = 13.5;
-  output.eventTimeShift.assign(scintillatorTimings.size(),
-                               std::numeric_limits<double>::quiet_NaN());
-  for (size_t event = 0; event < scintillatorTimings.size(); ++event) {
-    const auto& timing = scintillatorTimings[event];
-    const auto file = output.scopeFileMedian.find(timing.scopeFileIndex);
-    if (!std::isfinite(timing.t1) || file == output.scopeFileMedian.end()) {
-      continue;
-    }
-    const double shift = timing.t1 - file->second;
-    if (std::abs(shift) > kMaxValidShiftNs) continue;
-    output.eventTimeShift[event] = shift;
-    ++output.usableEvents;
-  }
+  std::cout << "[DeconvInit] Scintillator t1: " << usable << "/"
+            << eventTimeShift.size() << " usable events [ns].\n";
   return true;
 }
 

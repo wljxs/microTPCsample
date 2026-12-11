@@ -17,7 +17,9 @@ bool AnalyzeWaveformFeatures(
     double t0_ns,
     StripHitDeconv* sh,
     double sampleInterval = 25.,
-    double* peakTime_ns = nullptr);
+    double* peakTime_ns = nullptr,
+    int maxFwhmSamples = 13,
+    int maxRiseSamples = 7);
 
 // vector<short> 重载：内部转为 double 后调用主函数
 inline bool AnalyzeWaveformFeatures(
@@ -26,11 +28,14 @@ inline bool AnalyzeWaveformFeatures(
     double t0_ns,
     StripHitDeconv* sh,
     double sampleInterval = 25.,
-    double* peakTime_ns = nullptr)
+    double* peakTime_ns = nullptr,
+    int maxFwhmSamples = 13,
+    int maxRiseSamples = 7)
 {
     std::vector<double> wf(waveform.begin(), waveform.end());
     return AnalyzeWaveformFeatures(
-        wf, noiseTh, t0_ns, sh, sampleInterval, peakTime_ns);
+        wf, noiseTh, t0_ns, sh, sampleInterval, peakTime_ns,
+        maxFwhmSamples, maxRiseSamples);
 }
 
 // ========== 反卷积条聚类（将相邻 StripHitDeconv 合并为 ClusterDeconv）==========

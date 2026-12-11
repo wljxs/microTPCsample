@@ -111,7 +111,7 @@
       "role": "DeConv",
       "type": "planar",
       "position": [
-        -0.803160,
+        -0.80316,
         3.148951,
         326.084882
       ],
@@ -177,7 +177,12 @@
       "clusterMinTierCharge": 3,
       "vdrift": 0.0458588,
       "voltage": 500,
-      "fit_point": [7, 22]
+      "fit_point": [
+        7,
+        22
+      ],
+      "maxFwhmSamples": 0,
+      "maxRiseSamples": 0
     }
   },
   "scripts": [
@@ -208,7 +213,7 @@
       "type": "DeconvNNLSScript_AIinit",
       "enabled": true,
       "config": {
-        "clusterMaxSize": 10,
+        "clusterMaxSize": 0,
         "progressInterval": 1000
       }
     },
@@ -242,9 +247,18 @@
       "type": "TrackGuidedMAPNNLS_AIinit",
       "enabled": false,
       "config": {
-        "fit_point": [7, 8],
+        "fit_point": [
+          7,
+          8
+        ],
         "outputFile": "../study/338t/TrackGuidedMAPNNLS_t1plateau_uniform_AIinit.root",
-        "lambda": [0.0, 0.01, 0.02, 0.05, 0.10],
+        "lambda": [
+          0.0,
+          0.01,
+          0.02,
+          0.05,
+          0.1
+        ],
         "priorWidthMm": 0.35,
         "iterations": 5,
         "maxTracksPerDirection": 0
@@ -252,6 +266,6 @@
     }
   ],
   "useRawStripMapping": true,
-  "rawFile": "../raw/run338_t.root",
+  "rawFile": "../raw/t1_plateau/run338_t.root",
   "geometryMapFile": "../raw/Geometry.json"
 }
