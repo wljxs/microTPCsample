@@ -26,3 +26,28 @@ simulation/microTPC5mmsmall/
 *.swp
 *~
 .DS_Store
+
+# Additional analysis/simulation result and raw output directories
+analysis_simulation/result/
+analysis/result/
+analysis/raw/
+analysis_t*/result/
+simulation/result2/
+simulation_*/result/
+
+# Temporary, partial, lock, log, and COMSOL mesh files
+*.root.partial
+*.partial
+*.lock
+*.log
+*.mphtxt
+
+# Additional local COMSOL mesh/field data directories
+comsolunit2/
+simulation/microTPC5mmsmall_dlc/
+simulation/trd/
+simulation_dlc560/microTPC5mmsmall_dlc/
+simulation_dlc560_raw_AIinit/microTPC5mmsmall_dlc/
+simulation_track_yplane/microtpctest/
+simulation_yplane/microTPC_yplane/
+
