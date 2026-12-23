@@ -1,0 +1,11 @@
+{
+  "eventsPerShard": 100,
+  "maxParallel": 16,
+  "startRunId": 0,
+  "endRunId": 999,
+  "detectorDir": "microTPC5mmsmall_dlc",
+  "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+  "fieldFile": "dlc560.txt",
+  "ionMobilityFile": "IonMobility_Ar+_Ar.txt",
+  "outputDir": "result/avalanche/dlc560_raw_0p5ns"
+}

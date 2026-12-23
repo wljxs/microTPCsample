@@ -1,0 +1,27 @@
+{
+    // Delta 电子输运的初步统计样本；其余物理参数与 xy_normal 相同。
+    "outputDir": "result/apv25_experiment_shaper_xy_normal_delta",
+    "totalTime": 700.0,
+    "simulation": {
+        "runid": 12,
+        "nEvents": 1000,
+        "detectorDir": "microTPC5mmone",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "field.txt",
+        "theta": 0.0,
+        "phi": 45.0,
+        "seed": 42,
+        "mode": "uniform",
+        "deltaElectron": true,
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "sampleInterval": 25.0,
+        "shapers": [
+            {"n": 1, "tau": 64.9575835591, "weight": 0.456068652987},
+            {"n": 2, "tau": 10.6229493583, "weight": 0.543931347013}
+        ]
+    }
+}

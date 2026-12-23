@@ -1,0 +1,31 @@
+{
+    "outputDir": "result/sampled/y_width_z0/raw/y20",
+    "totalTime": 700.0,
+    "libraryFile": "sample_library/samplelibrary_avalanche_y20.root",
+    "injection": {
+        "xMinMm": 0.5,
+        "xMaxMm": 0.7,
+        "yMinMm": 0.4,
+        "yMaxMm": 0.8
+    },
+    "simulation": {
+        "nEvents": 5000,
+        "seed": 21112000,
+        "detectorDir": "microTPC5mmsmall_dlc",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "dlc560.txt",
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "n": 1,
+        "tau": 50.0,
+        "sampleInterval": 25.0
+    },
+    "firstLayerGrid": [
+        5,
+        5,
+        4
+    ]
+}

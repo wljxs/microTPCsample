@@ -1,0 +1,1236 @@
+% !TeX program = xelatex
+% UTF-8, TeX Live with Chinese language support. Compile twice with XeLaTeX.
+% Figures are drawn with TikZ. All text, data tables and references are embedded.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{xeCJK,amsmath,amssymb,booktabs,array,tabularx,tikz,fancyhdr}
+\usepackage{hyperref}
+\defaultCJKfontfeatures{}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolHei-Regular.otf,ItalicFont=FandolKai-Regular.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\definecolor{navy}{HTML}{162F46}
+\definecolor{teal}{HTML}{066D71}
+\definecolor{gold}{HTML}{B65F21}
+\definecolor{fog}{HTML}{EBF4F4}
+\definecolor{lineblue}{HTML}{A1BFC6}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={微结构气体探测器的位置相关响应与微型时间投影室径迹重建},pdfauthor={专题文献综述},bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}MPGD\quad / \quad 位置相关响应与径迹重建}
+\fancyhead[R]{\sffamily\small\color{navy}\nouppercase{\rightmark}}
+\fancyfoot[L]{\sffamily\small\color{teal}\hyperlink{contents}{返回目录}\quad / \quad \hyperlink{index}{文献索引}}
+\fancyfoot[R]{\sffamily\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\linespread{1.19}\setlength{\emergencystretch}{2em}\raggedbottom
+\renewcommand{\arraystretch}{1.34}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\paper}[1]{\hyperlink{p#1}{[#1]}}
+\newcommand{\topic}[3]{\clearpage\markright{#1}\phantomsection\pdfbookmark[1]{#2}{#3}\label{#3}{\sffamily\large\color{teal}#1\par}\vspace{2pt}{\sffamily\bfseries\LARGE\color{navy}#2\par}\vspace{4pt}}
+\newcommand{\subt}[1]{\par\medskip{\large\sffamily\bfseries\color{teal}#1\par}\nobreak}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{fog}{\parbox{\dimexpr\linewidth-18pt}{\small\color{navy}#1}}\par\endgroup\smallskip}
+\newcommand{\figcap}[1]{\par{\small\color{teal}#1\par}\smallskip}
+\newcommand{\um}{\,\mu\mathrm{m}}
+\newcommand{\ohmsq}{\,\Omega/\square}
+\newcommand{\mm}{\,\mathrm{mm}}
+\newcommand{\entry}[2]{\par\hyperref[#1]{#2\hfill\pageref{#1}}\par}
+\newcommand{\barlayer}[4]{\fill[#3] (0,#1) rectangle (7,{#1+#2});\draw[lineblue] (7,{#1+0.5*#2}) -- (7.45,{#1+0.5*#2});\node[anchor=west] at (7.48,{#1+0.5*#2}) {#4};}
+\newcommand{\gemfoil}[1]{\fill[gold] (0,#1) rectangle (7,{#1+0.22});\foreach \x in {0.2,0.6,...,6.9}{\fill[white] (\x,#1) rectangle ({\x+0.11},{#1+0.22});}}
+\newcommand{\meshline}[1]{\draw[navy,line width=1.2pt,densely dashed] (0,#1)--(7,#1);}
+\begin{document}
+\color{navy}
+\thispagestyle{empty}
+{\sffamily\color{teal}\large 专题文献综述\hfill 2026 年 12 月}
+\par\vspace{11mm}
+{\sffamily\bfseries\fontsize{25}{36}\selectfont 微结构气体探测器的位置相关响应\\与微型时间投影室径迹重建\par}
+\vspace{3mm}
+{\sffamily\large\color{teal}从电阻阳极的信号形成到多通道电荷反演}
+\par\vspace{5mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[fog] (0,0) rectangle (16.1,3.7);
+\foreach \x in {0.65,1.55,...,6.1}{\fill[teal] (\x,0.55) rectangle ({\x+0.75},0.74);}
+\draw[gold,very thick] (0.55,1.03)--(6.96,1.03);
+\draw[dashed,navy] (0.55,1.65)--(6.96,1.65);
+\draw[teal,thick] (1.22,3.38)--(5.83,1.65);
+\foreach \x in {1.55,2.25,3.35,4.45,5.36}{\fill[gold] (\x,{3.38-0.375*(\x-1.22)}) circle(2pt);\draw[->,gold] (\x,{3.26-0.375*(\x-1.22)})--(\x,1.13);}
+\draw[lineblue] (7.72,0.45)--(7.72,3.25);
+\foreach \shift/\amp/\clr in {0/2.3/teal,0.62/1.72/navy,1.28/1.12/gold}{
+\draw[\clr,very thick,samples=80,domain=0:5.67,smooth,variable=\t] plot ({8.55+\shift+\t},{0.68+\amp*\t*\t*exp(2-2*\t)});}
+\end{tikzpicture}
+{\small\color{teal}封面示意：倾斜径迹与多通道脉冲。曲线仅示意幅度和到时差异。}
+\subt{摘要}
+相邻读出通道的感应波形同时依赖电离位置、雪崩发展、阳极边界和电子学传递函数。不同实验中相似的峰时差，可能分别来自电阻面内的横向输运、载流子的漂移深度差或邻条电容耦合。本文以实际装置为比较单位，综述双层及三层 GEM、电阻条 Micromegas、连续电阻阳极和正交双层读出的实验与计算研究。重点对照 T2K 不同代次的 ERAM、Ghrear 等的九种读出构型与微型时间投影室束流实验，区分局域电荷估计、分时电荷展开和径迹联合拟合。
+
+已有结果表明，共享比例能够改善位置估计，保留邻垫时间结构能够进一步约束局部响应与总电荷。能否改善倾角估计取决于可测的时间与空间变化能否同层电荷涨落区分。文末给出波形差异经线性反演与几何拟合传播的条件，并标明主要实验结论的证据范围。
+
+\medskip\textbf{关键词}\quad 电阻阳极；微结构气体探测器；电荷共享；全波形拟合；$\mu$TPC
+\clearpage\hypertarget{contents}{}\pdfbookmark[0]{目录}{contentsBM}\markright{目录}
+{\sffamily\bfseries\LARGE 目录与文献范围\par}
+\subt{正文}
+\entry{devices}{装置速查　放大结构、读出几何与测量条件}
+\entry{scope}{1\quad 实验之间可以比较哪些观测量}
+\entry{dixit}{2\quad 电阻阳极 GEM：长条测量与矩形垫测量}
+\entry{eram}{3\quad T2K ERAM：材料叠层与原型演进}
+\entry{eram2}{4\quad 从峰高比例到多垫联合波形}
+\entry{xy}{5\quad 正交双层读出：九种构型中的几何变量}
+\entry{strip}{6\quad 电阻条、连续膜与快计时结构}
+\entry{gem}{7\quad 三层 GEM：同类放大结构下的两种读出}
+\entry{angle}{8\quad 斜入射：时间定义、边条耦合与角度偏差}
+\entry{other}{9\quad 其他实验及其可迁移的测量方法}
+\entry{syn}{10\quad 综合评价与尚缺的对照证据}
+\subt{技术附录}
+\entry{example}{附录 A　从电荷密度到波形的计算示例}
+\entry{catalogue}{附录 B　24 份文献的装置、公式、测量与局限}
+\entry{two}{附录 C　两层电荷串扰的解析示例}
+\entry{proj}{附录 D　电荷自由度对角度可辨识性的影响}
+\entry{references}{参考文献及补充装置资料}
+\subt{资料与记号}
+本综述按探测器构型、前向模型和反演自由度选取 24 份代表性文献，另引两份装置资料。文献编号可跳转到逐篇附录。图由本文依据所标论文重绘，层厚、孔径、掩膜和脉冲示意不按实物比例。尺寸以文字和表格为准。未核实的参数不从相似原型补入。
+
+文中 $R_\square$ 为方阻，$C_A$ 为单位面积电容。$R_\square C_A$ 的量纲是时间除以面积。长度默认采用原文的 mm 或 $\mu$m。气体配方以组分顺序给出，百分比按体积分数理解。$x,y,z$ 坐标随所引论文定义，跨文献比较时单独指出角度和参考面。
+
+\topic{装置索引}{按实际受测结构查找文献}{devices}
+下表列出主实验与原型。芯片名只表示该文明确采用的前端，不能由芯片名反推整形设置。表中“模拟”指该项结果的证据类型。编号可跳转至论文与技术细节。
+
+\begingroup\small\renewcommand{\arraystretch}{1.50}
+\begin{tabularx}{\linewidth}{@{}p{22mm}p{40mm}YY@{}}
+\toprule
+文献 & 放大结构与阳极 & 读出几何 & 关键测量条件\\\midrule
+\paper{01} & 双 GEM，电阻 Mylar & 1.5 mm 宽长条 & X 射线扫描，八条示波器采集\\
+\paper{02} & GEM，含碳 Kapton & $2\times6$ mm$^2$ 垫 & X 射线与宇宙线分组\\
+\paper{04} & 电阻条 bulk MM & 离散电阻条与二维读出 & 5 mm 漂移，50 ns 整形模拟\\
+\paper{05} & PICOSEC，图形化 DLC & 单垫原型 & 预放大区与网后放大区\\
+\paper{06} & UH、UoS，三块 MM 板 & X/Y，200 或 $250\um$ 条距 & 12 mm，VMM3a，九种几何配置\\
+\paper{07} & 镍网 MM，光电极 & 单电子增益谱 & 1.6 mm 漂移，激光注入\\
+\paper{08} & 双 GEM & 两种宽度矩形垫 & 30 cm 漂移，磁场测试\\
+\paper{09}\paper{10} & 电阻阳极 MM，两个原型 & $11.18\times10.09$ mm$^2$ 垫 & 15 cm 与 97.25 cm 腔，AFTER\\
+\paper{11} & ERAM 扫描台 & 局部 $3\times3$ 垫 & 3 cm 漂移，铁-55\\
+\paper{12}\paper{13} & HA-TPC，ERAM 端板 & 单模块 1152 垫 & 会议方案与实机流程分列\\
+\paper{14}\paper{17} & ATLAS 电阻条 MM & 原型与 NSW 多层条 & 5 mm 漂移；两篇条距有别\\
+\paper{15} & 三层 GEM & $650\um$ 正交条 & 3 或 5 mm，APV25\\
+\paper{16} & 三层 GEM，两台原型 & $400\um$ 条或锯齿垫 & 16 mm，APV25\\
+\paper{18} & 圆柱微阻性沟槽 & 圆柱条读出 & 首过阈偏差，另见 [25]\\
+\paper{19} & Back-n MTPC & 六边形垫见原型 [26] & 中子反应，配置未完全核实\\
+\paper{22} & 低压反冲 MM & 等效 $424\um$ 像素 & 50 MHz 分时采样\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\small MM 指 Micromegas。理论文献 \paper{03} 讨论分层介质，\paper{20}\paper{21} 为液氩丝平面，\paper{23}\paper{24} 为脉冲处理方法参照。若以正交条、阻性层和位置相关感应为筛选条件，可优先对读 \paper{04}\paper{06}\paper{16}，再用 \paper{11} 核对多通道波形的前向模型。
+\normalsize
+\topic{01\quad 比较口径}{实验之间可以比较哪些观测量}{scope}
+两篇论文都写“位置相关”，自变量可能相差三个尺度。Dixit 的扫描改变光斑相对一根长条中心的位置；Ghrear 的比较改变上下层条宽比；T2K 的 RC 图则研究同一模块不同区域的材料响应。第一种效应可以在条距内重复，第二种改变两面的耦合，第三种可随绝对坐标缓慢变化。把三类数据折叠到一个条距里取平均，会抹去材料差异，也可能误把模块边缘的系统变化解释成条内效应。\paper{01}\paper{06}\paper{09}
+
+\subt{按观测量确定研究对象}
+\begin{tabularx}{\linewidth}{@{}p{30mm}YY@{}}
+\toprule
+观测对象 & 实验如何提供约束 & 不能仅凭该观测确定的量\\\midrule
+光斑或局域沉积 & 固定几何扫描位置，对照中央与邻近通道的峰高和峰时 & 多个深度层独立电荷与斜率\\
+逐条时间点 & 条中心给横向约束，取时和漂移速度给深度 & 单条内多个电子的完整到时分布\\
+局域多垫波形 & 以多个时间序列共同约束一个沉积中心、总量和扩展参数 & 同一投影下不同深度分量能否分开\\
+多点径迹波形 & 沿径迹布置源点，比较叠加后的预测与各通道测量 & 未给噪声与选择条件时的独立角度精度\\
+\bottomrule
+\end{tabularx}
+
+\subt{二维位置与二维读出的差别}
+连续电阻面下的一组矩形垫各有一个确定的二维区域。局部沉积可直接产生相邻垫信号，模型按每块面积积分。正交条读出则对两个方向形成不同投影；在同一时间窗内多处沉积可能产生多种配对。上层金属对下层感应的影响还与线宽和间隙有关。因此，从 $3\times3$ 垫推导出的联合似然，即使保留相同参数数目，也不能仅靠调换通道索引变成两组正交条的似然。\paper{06}\paper{11}
+
+\subt{时间坐标有三个起点}
+一次雪崩到达阳极之前已经积累了漂移时间；到达之后，面内电荷分布还会演化；前置放大与整形又决定了离散采样的峰时。T2K 的邻垫迟峰可以来自同一次沉积。短漂移区的斜径迹还会让相邻条对应不同的平均初始深度。两种时间差具有不同的几何对称性，前者需要知道距沉积点的距离，后者需要知道径迹斜率及漂移方向。
+
+\topic{02\quad 连续电阻阳极}{电阻阳极 GEM：长条测量与矩形垫测量}{dixit}
+\begin{center}
+\begin{tikzpicture}[x=0.99cm,y=1.12cm,font=\small]
+\barlayer{4.6}{0.13}{navy}{漂移阴极}
+\fill[fog] (0,3.22) rectangle (7,4.6);
+\gemfoil{3.0}\gemfoil{2.18}
+\node[anchor=west] at (7.48,3.1){第一片 GEM};
+\node[anchor=west] at (7.48,2.28){第二片 GEM};
+\draw[->,teal,very thick] (3.08,4.38)--(3.08,3.28);
+\foreach \x in {2.6,2.85,3.1,3.35,3.6}{\draw[->,teal] (3.08,2.11)--(\x,1.51);}
+\barlayer{1.26}{0.16}{gold}{电阻阳极膜}
+\barlayer{0.72}{0.54}{lineblue!45}{膜基材与粘接介质}
+\foreach \x in {0,1.42,2.84,4.26,5.68}{\fill[teal] (\x,0.47) rectangle ({\x+1.32},0.72);}
+\node[anchor=west] at (7.48,0.51){独立金属读出条或垫};
+\draw[<->,gold,thick] (1.6,1.62)--(4.65,1.62);
+\end{tikzpicture}
+\end{center}
+\figcap{图 1　双 GEM 与电阻阳极的相对位置。依据 Dixit 等图 1 和 Dixit、Rankin 的试验描述。箭头示意面内扩展与间隙中的电子输运。\paper{01}\paper{02}}
+
+\subt{2003 年长条试验中实际测到的两个时间成分}
+Dixit 等用 Ar/CO$_2$（90/10）和约 2500 的气体增益；在独立读出板上贴附厚 $50\um$、方阻 $2.5\,\mathrm{M}\Omega/\square$ 的 Mylar 膜，含胶的阳极至读出面距离约 $100\um$。实测长条长 7 cm、宽 1.5 mm。文中图 3 的 1 mm 用在模拟，图 4 至图 8 的实验条宽为 1.5 mm。ALEPH TPC 前置放大器接示波器，采集连续八条，其中通常三条高于噪声。\paper{01}
+
+图 4 邻条含有较早且短的感应脉冲，也有较迟的扩展信号。作者将前者归于感应间隙中电子运动，位置标定使用后者。每个照射位置的 1000 例一分为二，用于标定和评价。约 $70\um$ 的光斑与测得的 $50$--$80\um$ 宽度同量级，不能直接据后者确定本征分辨率。
+
+\subt{2006 年矩形垫试验改变了哪些条件}
+X 射线试验采用厚 $25\um$ 的含碳 Kapton，方阻约 $530\,\mathrm{k}\Omega/\square$，胶层 $50\um$，面积电容约 $0.21\,\mathrm{pF/mm^2}$。读出为五行、每行十二个 $2\times6\ \mathrm{mm^2}$ 垫，气体同为 Ar/CO$_2$（90/10），增益约 3500。文末另以漂移区 15 cm 的 GEM TPC 宇宙线数据检验多簇叠加。\paper{02}
+
+\topic{03\quad ERAM}{T2K 的材料叠层与原型演进}{eram}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1.16cm,font=\small]
+\fill[fog] (0,2.13) rectangle (7,3.6);
+\meshline{3.63}\node[anchor=west] at (7.48,3.64){接地金属微网};
+\node[anchor=west] at (7.48,2.87){放大间隙约 $128\um$};
+\foreach \x in {2.4,2.7,3,3.3,3.6}{\draw[teal,->] (3,3.5)--(\x,2.2);}
+\barlayer{1.94}{0.18}{gold}{DLC，图示约 100 nm}
+\barlayer{1.44}{0.50}{lineblue!75}{Apical 聚酰亚胺，$50\um$}
+\barlayer{0.77}{0.67}{lineblue!30}{胶层，厚度依模块而异}
+\foreach \x in {0,2.36,4.72}{\fill[teal] (\x,0.54) rectangle ({\x+2.28},0.77);}
+\node[anchor=west] at (7.48,0.69){矩形金属垫};
+\barlayer{-0.29}{0.83}{navy!85}{FR4 印制板，背面接前端}
+\end{tikzpicture}
+\end{center}
+\figcap{图 2　ERAM 从微网到前端的叠层。据 [09] 图 1、[11] 装置章节与 [13] 图 4 重绘。金属垫与 DLC 之间有膜和胶两层介质。}
+\begin{tabularx}{\linewidth}{@{}p{28mm}p{42mm}Y@{}}
+\toprule
+对象 & 阳极与读出 & 试验条件或用途\\\midrule
+早期验证板 & $2.5\,\mathrm{M}\Omega/\square$，$9.7\times6.9$ mm$^2$ 垫 & 2018 年 CERN 束流，沿用旧 PCB；见 [09] 第 2 节回顾。\\
+MM1 系列 \paper{09} & 约 $200\,\mathrm{k}\Omega/\square$，胶厚 $75\um$ & DESY 短腔 15 cm。AFTER 采样 40 ns，达峰时间 200 或 412 ns。\\
+ERAM-01 \paper{10} & $300$--$400\,\mathrm{k}\Omega/\square$，胶厚 $150\um$ & 原型最大漂移距离 97.25 cm，缩小横截面，测试两种达峰设置。\\
+扫描台 \paper{11} & 以被测模块为单位，独立标定电子学与 RC & 3 cm 漂移距离，铁-55 源，40 ns 采样、412 ns 达峰。\\
+装机模块 \paper{13} & $36\times32$ 垫，正文给出 $150\um$ 胶层 & 单模块 $42\times34$ cm$^2$。图 4 同时标明早期至装机的胶厚范围。\\
+\bottomrule
+\end{tabularx}
+
+[13] 还记录了一个例外。通常采用约 $400\,\mathrm{k}\Omega/\square$ 的 DLC，而 ERAM 29 的方阻与胶厚约为常规值的一半，且原文提及减薄 Apical 以补偿。不能把图 4 的标称厚度逐块照用。
+
+后几代模块使用 $11.18\times10.09$ mm$^2$ 矩形垫，长短边次序随轴定义变化。DESY 试验采用 Ar/CF$_4$/i-C$_4$H$_{10}$（95/3/2）。该系列改变胶厚的物理意义可由串联平板近似看出，
+\[
+ C_A^{-1}\simeq d_{\rm film}/\varepsilon_{\rm film}+d_{\rm glue}/\varepsilon_{\rm glue}.
+\]
+这里用绝对介电常数。仅按方阻排出快慢顺序会忽略胶层的贡献；边缘场和实际叠层仍需实验标定。
+
+\topic{04\quad ERAM}{从峰高比例到多垫联合波形}{eram2}
+\subt{同一类模块上有三种不同的“电荷”}
+在 2019 年 DESY 数据的分析中，[09] 按每块垫自己的峰时取峰高，再形成簇内电荷比例。主垫和邻垫的峰时不同，因此各垫峰值之和通常大于先在共同采样时刻求和、再取最大值。对同极性实信号 $S_p(t)$，总有
+\[
+ \max_t\sum_p S_p(t)\ \leq\ \sum_p\max_t S_p(t).
+\]
+在未共享共同峰时的情况下，右侧把不同瞬间的信息混在一起。它能用来标定位置，却不自动对应一次沉积的总电荷。
+
+{}[11] 在 X 射线台架上讨论了另一种估计。若九垫充分覆盖扩展区域，电子学响应一致，局部到达电荷近似一个阶跃，则
+\[
+ \sum_p S_p(t)=\Big(\sum_p Q_p\Big)*D'(t)\simeq Q_e D(t-t_0).
+\]
+在这个近似下，求和波形的峰高可以通过注入标定换算成倍增后的总电荷。若窗口漏收，或各垫的达峰时间及增益不同，等式右边须重新检验。图 18 的多垫同时拟合还保留每一垫的波形，因而能利用相对到时估计扩展参数。\paper{11}
+
+\subt{局域拟合与自由径迹点的分界}
+\begin{tabularx}{\linewidth}{@{}p{25mm}YY@{}}
+\toprule
+来源 & 数据进入目标函数的方式 & 自由量及实验证据\\\midrule
+{}[09--10] & 各垫电荷份额与 PRF 比较 & 重建簇位置，再迭代拟合径迹。分辨率来自束流。\\
+{}[11] & 主垫周围最多九垫的多时刻 ADC & 一次局域沉积共享 $(x_0,y_0,t_0,RC,Q_e)$。以铁谱和孔形检验。\\
+{}[12] & 用邻垫波形约束沿径迹排布的源点 & 沿局部 $v$ 轴间距约 5 mm，各点电荷自由，位置沿 $u$ 调整。\\
+{}[13] & LogQ 以比例定位；XP 用模型把实测峰高换成电荷 & 先估计局部方向再选聚类方式。XP 的电荷换算与逐采样拟合不同。\\
+\bottomrule
+\end{tabularx}
+\note{坐标口径　[09] 的角度扫描研究径迹在垫面上的投影相对垫边的方向。[12] 的 5 mm 沿局部径迹坐标。二者均不能直接解释为把漂移深度等分成五层。}
+
+\topic{05\quad 正交条}{九种构型中的几何变量}{xy}
+Ghrear 等 [06] 的两块 UH 读出板各分四个象限，另一块 UoS 板采用单一图形，合计九种构型。该文以 $y$ 指上层条、$x$ 指下层条。两块 UH 板的条距均为 $200\um$，各象限改变上层条宽，下层保持 $140\um$。这使上层遮蔽效应与下层电荷份额之间的关系可在同一块板内比较。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \off/\w/\lab in {0/0.20/a,5.25/0.50/d}{
+\begin{scope}[shift={(\off,0)}]
+\fill[fog] (0,0) rectangle (4.5,3.1);
+\foreach \y in {0.12,1.12,2.12}{\fill[teal!72] (0,\y) rectangle (4.5,{\y+0.7});}
+\foreach \x in {0.5,1.5,2.5,3.5}{\fill[gold] ({\x-\w/2},0) rectangle ({\x+\w/2},3.1);}
+\node at (2.25,-0.38){UH DLC，象限 \lab};
+\end{scope}}
+\fill[gold] (10.65,2.32) rectangle (11.12,2.62);
+\node[anchor=west] at (11.23,2.47){上层 $y$ 条};
+\fill[teal!72] (10.65,1.57) rectangle (11.12,1.87);
+\node[anchor=west] at (11.23,1.72){下层 $x$ 条};
+\node[anchor=west] at (10.56,0.78){俯视投影};
+\end{tikzpicture}
+\end{center}
+\figcap{图 3　[06] 表 1、图 1 与图 12。条宽相对条距按比例绘出。颜色仅标记上下层金属，未绘制覆盖膜或过孔，条名依原文。}
+\begin{tabularx}{\linewidth}{@{}lYYYY@{}}
+\toprule
+UH DLC 象限 & a & b & c & d\\\midrule
+上层条宽（$\mu$m）&40&60&80&100\\
+下层条宽（$\mu$m）&140&140&140&140\\
+下层/上层平均电荷比 &0.41&0.23&0.16&0.09\\
+\bottomrule
+\end{tabularx}
+
+UH DLC 方阻 $70\,\mathrm{M}\Omega/\square$，UH NoDLC 无该层，两者放大间隙 $128\um$。UoS 的方阻为 $50\,\mathrm{M}\Omega/\square$，间隙 $256\um$，条距 $250\um$，上、下层宽为 100 和 $220\um$。三板使用 12 mm 漂移区、常压 He/CO$_2$（70/30），条信号由 VMM3a 采集，网极脉冲另测。\paper{06}
+
+另一个关键细节见 [06] 图 1。UH NoDLC 读出板同时省略了 DLC、胶与 Kapton 覆层。两块 UH 板提供的是整套阳极叠层的对照；若仅归因于薄膜电导，会忽略覆层介电厚度的改变。
+
+在 UH DLC 内缩小上层线宽时，下层相对信号增大。若跨板比较 UH 与 UoS，则条距、间隙、方阻与线宽同时变化，单独归因于 DLC 方阻将失去实验控制。该文给出的是两面之比；同一面内最大条之外的份额是另一种量。
+
+\topic{06\quad Micromegas}{电阻条、连续膜与快计时结构}{strip}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \off/\txt in {0/连续电阻面,5.35/分段电阻条,10.7/单垫快计时}{
+\begin{scope}[shift={(\off,0)}]
+\node at (2.3,3.87){\txt};
+\fill[fog] (0,1.05) rectangle (4.6,3.44);
+\draw[navy,dashed,line width=1pt] (0,2.26)--(4.6,2.26);
+\fill[lineblue!50] (0,0.56) rectangle (4.6,1.05);
+\end{scope}}
+\fill[gold] (0,1.05) rectangle (4.6,1.23);
+\fill[gold] (10.7,1.05) rectangle (15.3,1.23);
+\fill[navy] (10.7,3.23) rectangle (15.3,3.45);
+\node at (13,2.76){预放大区};
+\foreach \x in {0,1.57,3.14}{\fill[teal] (\x,0.28) rectangle ({\x+1.46},0.56);}
+\foreach \x in {5.35,6.13,...,9.3}{
+\fill[gold] (\x,1.05) rectangle ({\x+0.63},1.23);
+\fill[teal] (\x,0.32) rectangle ({\x+0.63},0.56);}
+\fill[teal] (10.7,0.28) rectangle (15.3,0.56);
+\node at (2.3,-0.12){ERAM [09]};
+\node at (7.65,-0.12){电阻条模型 [04]};
+\node at (13,-0.12){PICOSEC [05]};
+\end{tikzpicture}
+\end{center}
+\figcap{图 4　阳极连通性与观测尺度。橙色为电阻层，浅蓝为绝缘介质，绿色为读出金属，虚线为微网。中央图仅示意跨电阻条截面，省略另一坐标的读出走线。}
+
+\subt{有限边界如何进入权重势}
+Janssens 等 [04] 对 $10\times10$ cm$^2$ 的二维电阻条 bulk Micromegas 建模，方阻 $1\,\mathrm{M}\Omega/\square$。模型以 80 GeV/$c$ 的 $\mu$ 子在 5 mm 漂移区产生电离，漂移场 550 V/cm，微网与阻性条之间为 $128\um$ 放大区，电势差 510 V。在微观模拟中，用无限薄金属边界代替真实织网并转移电子，不能据此推断实际微网透过率。
+
+该研究的有限元边界保留了条端接地。若沿条方向存在电位松弛，而横跨相邻条缺少连续的电阻通路，把膜面扩散常数直接套到两个方向就会改变边界问题。图 4 所示峰时随条号的变化来自模拟，作者还指出离子迁移率对最终波形的重要性。\paper{03}\paper{04}
+
+\subt{PICOSEC 的早峰对照为何不矛盾}
+{}[05] 使用光阴极、约 $200\um$ 的预放大区和标称 $128\um$ 的放大间隙。Ne/CF$_4$/C$_2$H$_6$（80/10/10）下，先在网前产生预放大，再在网后放大。其图 6 的计算关注中心 1 cm 方垫和约 1 ns 的电子峰。若电阻层的延迟响应明显慢于这个时间范围，早峰可以基本保持，而晚期信号仍有变化。
+
+\note{对比结论　[04] 的逐条峰时、[05] 的中心垫前沿和 [09] 的邻垫迟峰对应不同电极、时间范围和边界条件。观察到其中一个量不敏感，并不排除其他量有位置依赖。}
+
+\topic{07\quad GEM 微型漂移室}{同类放大结构下的两种读出}{gem}
+\subt{Azmoun 等的两台 mini-drift GEM}
+{}[16] 两台探测器都使用三片 $10\times10$ cm$^2$ 的 CERN GEM，第一片上方为 16 mm 漂移区，常压 Ar/CO$_2$（70/30）。两套装置的关键区别位于最后一级 GEM 下方。第一台采用 COMPASS 式正交条，第二台采用锯齿交错的 Chevron 垫。下图只比较读出板，不引入电阻膜。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[fog] (0,0) rectangle (7,3.1);
+\foreach \y in {0.08,1.08,2.08}{\fill[teal!65] (0,\y) rectangle (7,{\y+0.875});}
+\foreach \x in {0.4,1.4,...,6.5}{\fill[navy] (\x,0) rectangle ({\x+0.2},3.1);}
+\begin{scope}[shift={(8.3,0)}]
+\clip (0,0) rectangle (7,3.1);
+\fill[teal!65] (0,0) rectangle (7,3.1);
+\foreach \x in {0.1,2.5,4.9}{
+\draw[navy,line width=12pt] (\x,-0.1)
+\foreach \i in {0,...,4}{--({\x+1.46},{0.4+0.8*\i})--(\x,{0.8+0.8*\i})};}
+\end{scope}
+\node at (3.5,-0.40){正交双层条};
+\node at (11.8,-0.40){交错锯齿边界示意};
+\end{tikzpicture}
+\end{center}
+\figcap{图 5　据 [16] 图 2。左图上层宽 $80\um$，下层宽 $350\um$，两层条距均为 $400\um$，中间隔 $50\um$ Kapton。右图为单平面交错图形，颜色仅区分电极。}
+
+Chevron 垫沿长方向分段为 10 mm，垫间距 2 mm，锯齿节距 0.5 mm。三者分别是分段长度、垫中心距和边界重复长度。论文指出大脉冲在 Chevron 前端有一定饱和。图 16 的电荷展开示例取自 COMPASS 板；不能把该图的波形直接视作 Chevron 板在同一条件下的测量。\paper{16}
+
+\subt{Alexeev 等的磁场试验}
+{}[15] 同样采用三层 GEM，却使用 $650\um$ 条距的原型。X 条宽 $130\um$，另一坐标条宽 $570\um$。比较 3 mm 与 5 mm 转换间隙以及 Ar/CO$_2$（70/30）和 Ar/异丁烷（90/10）两种气体。其图 8 的 1 T 数据用后者，漂移区 5 mm、场强 1.5 kV/cm。该文特别区分洛伦兹偏转使径迹聚焦与散开的两种方向。
+
+同为 20 度投影，不考虑磁场时，16 mm 间隙在 0.4 mm 条距上跨约 14.6 个条距；5 mm 间隙在 0.65 mm 条距上仅约 2.8 个。上述几何估计未含扩散和阈值。两个实验可用于取时拟合的独立坐标数天然不同。
+
+\topic{08\quad 角度测量}{时间定义、边条耦合与角度偏差}{angle}
+\subt{同一条上的“到时”由电子学和估计器共同定义}
+{}[14] 研究 ATLAS Micromegas，图 6 给出 5 mm 漂移间隙中约 30 度的径迹。其 $400\um$ 条距原型在 Ar/CO$_2$（93/7）、600 V/cm 下漂移速度约 $47\um/\mathrm{ns}$。这与 [17] 的 NSW 模块有区别，后者 $\eta$ 层名义条距 $0.425$ mm，立体层名义条距 $0.42485$ mm。立体读出通过不同层的条方向提供另一坐标，不等价于 [06] 在同一阳极下叠置正交金属条。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[fog] (0,0) rectangle (8,3.9);
+\draw[navy,->] (0,0)--(0,4.3) node[left]{$z$};
+\draw[navy,->] (0,0)--(8.6,0) node[below]{$x$};
+\draw[lineblue,dashed] (0,1.95)--(8,1.95);
+\draw[very thick,teal] (1,0)--(6.6,3.9);
+\draw[very thick,gold,dashed] (1,0)--(7.8,3.9);
+\foreach \x/\y in {1.7/0.49,3.1/1.46,4.5/2.44,5.9/3.41}{\fill[teal] (\x,\y) circle(2.5pt);}
+\fill[gold] (7.3,3.41) circle(3pt);
+\draw[->,gold] (6,3.41)--(7.2,3.41);
+\node[anchor=west,align=left,text width=58mm] at (9,2.2){同一时刻增加一个边条点，横向跨度增大，深度跨度基本不变。虚线表示斜率可能出现的偏移方向。};
+\end{tikzpicture}
+\end{center}
+\figcap{图 6　依据 [15] 第 4 节讨论的边条效应绘制。虚线只表示几何趋势，非原始数据拟合。}
+
+{}[17] 的双高斯分析说明，扣除邻条耦合可能同时改变窄核、宽尾和有效条数。若某些边条取时不再通过拟合，留下的样本也会改变。对照分辨率时，应一并记录每簇条数、有效径迹效率和残差统计定义。
+
+\subt{首过阈偏差来自另一种机制}
+Fang 等 [18] 在圆柱微阻性沟槽探测器上讨论同条多个电子导致的首过阈偏早。补充装置文献 [25] 描述直径 131 mm、敏感长度 100 mm 的单级圆柱原型，其束流试验采用 Ar/CF$_4$/CO$_2$（45/40/15）。该文图 14 的 $250\um$ 条距对应外部参考 Micromegas。由于 [18] 仅取得摘要，不能把这组参数当成该偏差测量的逐项确认条件。
+
+\topic{09\quad 相关测量}{其他实验及其可迁移的测量方法}{other}
+\subt{单电子与低压反冲测量}
+Zerguerras 等 [07] 使用 1.6 mm 漂移间隙、$160\um$ 放大间隙和 400 lpi 电铸镍网。激光聚焦到石英上的 Ni-Cr 漂移电极，产生可控初级电子，常压 Ne/异丁烷（95/5）。它测量的是增益分布。由此取得的相对增益方差可以说明幅度涨落，却不足以确定两个方向的信号共享。
+
+MIMAC 的方向重建研究 [22] 采用低压 Micromegas 像素化阳极，有效间距 $424\um$，自触发 50 MHz 对应 20 ns 间隔。论文的模拟例子为 50 mbar 下 CF$_4$/CHF$_3$（70/30）。分析量是分时质心、投影宽度与电荷等特征；反冲径迹自身的曲折也参与角度误差。
+
+\subt{长漂移与多平面检验}
+\begin{tabularx}{\linewidth}{@{}p{31mm}YY@{}}
+\toprule
+系统 & 放大和读出 & 有效的对照问题\\\midrule
+Karlen [08] & 30 cm 漂移区、两片 GEM，比较 $2\times7$ 与 $1.2\times7$ mm$^2$ 垫 & 磁场抑制横向扩散后，较窄垫能否恢复可测的电荷份额变化？\\
+Back-n [19, 26] & 同系列原型资料报告电阻 Micromegas 与 1519 块六边形垫 & 反卷积能否改善氚核径迹取时？原型验收与中子实验的硬件版本仍须区分。\\
+MicroBooNE [20, 21] & 液氩中 U、V 感应面和 Y 收集面，丝距和面间距均为 3 mm & 二维反卷积能否让三个平面重建同一电离区的电荷一致？\\
+\bottomrule
+\end{tabularx}
+Karlen 等对比 P5（Ar/CH$_4$，95/5）和 TDR 气体（Ar/CH$_4$/CO$_2$，95/3/2）。Back-n 的 1519 垫来自四组分 $\alpha$ 源测试原型，不能从 [19] 摘要确认具体通道配置。MicroBooNE 的丝平面在电子穿越前后产生不同极性的感应电流，和电阻阳极上的面内输运有不同边界条件。
+
+\subt{统计参照的范围}
+{}[23] 的液体电离量能器、[24] 的微量热器各自把采样向量压缩成幅度或能量。将这两篇纳入的依据是它们明确给出模板失配投影与局部导数估计的推导。其材料参数、时间常数和能量分辨率均不用于气体径迹的定量外推。
+
+\topic{10\quad 综合评价}{结构、波形与反演之间的证据链}{syn}
+\subt{一、不同结构可以产生相似的表观峰时差}
+在连续膜上，局域沉积与相邻条的时间关系可由扩展模型描述。对初始宽度 $w$、特征尺度 $p$ 和电子学观测时间 $T$，由文献 [02, 11] 的高斯核可构造
+\[
+ \eta(T)=\frac{\sqrt{w^2+2T/(R_\square C_A)}}{p}.
+\]
+它是单轴分布宽度与分段尺寸之比。$p$ 可选沿研究方向的垫宽或条距，但两者应注明并保持一致。$\eta$ 很小时，只有靠近边界的沉积容易产生显著共享；当它接近 1，含多少邻垫将显著改变总响应。这里的 $T$ 是考察扩展所选的时间点。实际整形信号对一段时间积分，不能机械地把达峰时间当作唯一 $T$。
+
+\subt{二、总电荷和角度对误差的投影不同}
+对近似直线径迹，$d|\tan\alpha|/p$ 描述无磁场几何跨度，$d/(v_d\Delta t)$ 描述在漂移时间内可跨越的采样间隔数。两个比例都与上面的 $\eta$ 不同。横向共享使位置可以在条距内插值；相邻层响应越相似，沿深度区分多个幅度反而越困难。因而看见更强的共享或更多条过阈，均不足以证明角度信息增加。
+
+令 $u(z)=u_m+(z-z_m)\tan\alpha$，$\tau(z)$ 为漂移时间，$\lambda(z)$ 为按深度计的电荷密度。叠加近似下，某一通道的期望信号可写成
+\[
+ \mu_p(t)=\int \lambda(z)\,s_p\big(u(z),t-\tau(z)\big)\,dz.
+\]
+位置和时间由同一个深度决定。若先把不同深度平均成一条模板，再只改变空间权重，可能丢失两者的相关性。该式概括不同文献所用的物理量，尚不构成某一算法获益的实测证据。
+
+\subt{三、哪些结果仍不能直接拼接}
+局域 X 射线五参数拟合 [11] 与自由径迹源点 [12] 的几何约束有本质差异。逐条展开 [16] 给出了时间方向的处理实例。方向估计 [22] 使用分时特征。现有资料可支撑以上方法各自的可行性，但没有形成同一读出、同一角度验证样本和同一失败口径下的完整对照。这一判断限于本次选读范围。
+
+\topic{附录 A}{电荷密度、垫积分与采样波形}{example}
+以下为 02 与 11 的教学算例。设无限均匀电阻面上的电荷为高斯云团，中心在正方形读出垫中心。人为选择垫边长 2 mm，无缝排列，取初始单轴宽度 0.54 mm，$R_\square C_A=100$ ns/mm$^2$。为便于核算，令总电荷为 1。这里没有使用项目数据，也没有把示例垫尺寸当作 T2K 实物尺寸。
+
+\textbf{\color{teal}第一步，算宽度。} 在 40 ns 时，单轴方差从 $0.54^2$ 增加到 $0.54^2+2\times40/100=1.0916$ mm$^2$，宽度为 1.045 mm。
+
+\textbf{\color{teal}第二步，算垫面积积分。} 设 $s$ 用 mm 表示，$a=\operatorname{erf}[1/(\sqrt{2}s)]$，$b=\operatorname{erf}[3/(\sqrt{2}s)]$。中心垫在两个轴上均为 $[-1,1]$，故份额为 $a^2$。右邻垫仅把横向范围改成 $[1,3]$，份额变成 $a(b-a)/2$。九垫总份额为 $b^2$。
+
+\begin{center}\begin{tabular}{rrrrr}\toprule 时刻 ns & 宽度 mm & 中心垫 & 右邻垫 & 九垫之和\\\midrule 0 & 0.540 & 0.8760 & 0.0300 & 1.0000\\ 40 & 1.045 & 0.4376 & 0.1106 & 0.9918\\ 80 & 1.375 & 0.2839 & 0.1167 & 0.9425\\\bottomrule\end{tabular}\end{center}
+
+\textbf{\color{teal}第三步，解释差异。} 0 到 40 ns 之间，中心垫覆盖电荷约减半，右邻垫却增至约 3.7 倍。若两条曲线只差一个固定乘数，它们不可能一条下降而另一条上升。九垫之和在 80 ns 小于 1，缺少的电荷仍在所选窗口外。三行数值只展示覆盖电荷的演化，尚未给出 ADC 的达峰时刻。
+
+\textbf{\color{teal}第四步，变成电子学信号。} 用 11 的单位冲激响应 $D$，可按电荷增量近似计算
+
+
+\begin{equation}
+S_p(t_k)\simeq \sum_{j=0}^{k}\left[Q_p(t_j)-Q_p(t_{j-1})\right]D(t_k-t_j),\qquad Q_p(t_{-1})=0.
+\end{equation}
+
+
+这是分段跳变的离散近似，不能再重复乘采样间隔。若用电流样本而非电荷增量，则积分需要时间步长。实际数值精度由时间离散和电子学响应共同决定。\clearpage\hypertarget{index}{}\phantomsection\label{catalogue}\pdfbookmark[0]{附录 B　逐篇文献与公式}{appendixB}\markright{逐篇索引}
+{\sffamily\bfseries\LARGE 附录 B　文献与公式索引\par}
+每篇以题名链接至原文或出版页。式号以“原文”标示时指所引版本，右侧圆括号编号为本综述连续编号。正文按装置比较，本附录按原文分列，读者可按编号跳转。原文选读与代数例解分别标注。\\[3mm]
+\begingroup\small\setlength{\parskip}{3pt}
+\entry{art01}{01　电荷横向扩展能否让宽条也测出位置？}
+\entry{art02}{02　能否从一次电离预测相邻垫的整条脉冲？}
+\entry{art03}{03　什么时候可以用二维扩散描述电阻膜？}
+\entry{art04}{04　离散电阻条也能直接套用连续膜模型吗？}
+\entry{art05}{05　电阻层对早期计时信号的影响有多大？}
+\entry{art06}{06　X/Y 两层读出的电荷不对称能由结构改变吗？}
+\entry{art07}{07　单电子幅度波动有多大？}
+\entry{art08}{08　只使用各垫电荷能否拟合径迹？}
+\entry{art09}{09　如何从束流数据表征电阻层的空间非均匀性？}
+\entry{art10}{10　共享位置标定如何覆盖不同方向与漂移距离？}
+\entry{art11}{11　一次局域沉积能否同时拟合位置、到时、增益与扩展？}
+\entry{art12}{12　有无同时调整径迹形状和多个电荷的全波形方案？}
+\entry{art13}{13　升级后的 T2K 实际用什么流程报告性能？}
+\entry{art14}{14　小角度和大角度是否应使用同一种定位量？}
+\entry{art15}{15　磁场中何时应使用重心，何时使用逐条计时？}
+\entry{art16}{16　长整形之后，还能恢复每条的时间电荷分布吗？}
+\entry{art17}{17　电容耦合影响的是核心精度还是宽尾？}
+\entry{art18}{18　首过阈时间为何使微型时间投影室的位置出现偏差？}
+\entry{art19}{19　离线反卷积能否改善实验计时？}
+\entry{art20}{20　怎样同时处理邻通道感应与时间响应？}
+\entry{art21}{21　模拟中的电荷回收怎样接受实际数据检验？}
+\entry{art22}{22　角度本身成为待估参数时，应该如何评价？}
+\entry{art23}{23　未知真实脉冲时可以从残差恢复什么？}
+\entry{art24}{24　当波形随物理参数变化时，固定模板会损失什么？}
+\endgroup
+\topic{附录 B　/　文献 01}{电荷横向扩展能否让宽条也测出位置？}{art01}\hypertarget{p01}{}
+{\small\bfseries Dixit 等（2003）\quad\href{https://arxiv.org/pdf/physics/0307152}{Position Sensing from Charge Dispersion in Micro-Pattern Gas Detectors with a Resistive Anode}\par}
+{\small\color{gold}双 GEM 实测，图 4--8\par}
+用准直 X 射线扫描电阻阳极上的 1.5 mm 宽读出条。用标定数据分别建立中心条和邻条脉冲形状，再用另一批数据拟合峰高和峰时，检查位置残差。
+\note{\textbf{装置与数据}\quad 图 1、3、4。双 GEM 后置 Mylar 电阻阳极。读出长 7 cm，实测条宽 1.5 mm；图 3 的 1 mm 为计算用条宽。原文式（5）至（7）还讨论接地边缘，以下无限面解用于说明局部行为。}
+
+\textbf{\color{teal}原文式（1）至（4）的归一化写法。} 长条沿 $y$ 足够长，先把电荷沿 $y$ 积掉。设单位面积电容为 $C_A$，方阻为 $R_\square$，定义 $h=1/(R_\square C_A)$。在无限平面近似下，初始位置 $x_0$ 处放入电荷 $Q$，一维线密度满足
+
+
+\begin{equation}
+\partial_t\lambda=h\,\partial_x^2\lambda,\qquad
+\lambda(x,t)=\frac{Q}{\sqrt{4\pi ht}}\exp\left[-\frac{(x-x_0)^2}{4ht}\right].
+\end{equation}
+
+
+\textbf{\color{teal}从方程到读出条。} 边界为 $a,b$ 的条在时刻 $t$ 覆盖的电荷为
+
+
+\begin{equation}
+Q_{[a,b]}(t)=\frac{Q}{2}\left[\operatorname{erf}\frac{b-x_0}{\sqrt{4ht}}-\operatorname{erf}\frac{a-x_0}{\sqrt{4ht}}\right].
+\end{equation}
+
+
+这是对上一式积分所得。$\lambda$ 的单位是电荷/长度，积分后才是电荷。图 4--5 中远条延迟可以从这里理解。对距源 $r$ 的极窄长条，将线密度对时间求导，得到峰值时间 $r^2/(2h)$。距离加倍，峰时变成四倍。有限宽度、初始扩散和电子学会改变这一数值关系，因此它解释趋势，不直接拟合图上的 ADC 峰时。
+
+\textbf{\color{teal}论文结果}　远条的上升过程较慢、峰值较晚。不同照射位置测得的标准差约 50--80 $\mu$m，与光斑尺度相容。
+
+\textbf{\color{teal}适用范围}　时间结构随距离改变有实测依据。这个标准差包含光斑贡献，直接当作探测器本征分辨率会混入光源效应。
+\topic{附录 B　/　文献 02}{能否从一次电离预测相邻垫的整条脉冲？}{art02}\hypertarget{p02}{}
+{\small\bfseries Dixit、Rankin（2006）\quad\href{https://arxiv.org/pdf/physics/0605121}{Simulating the Charge Dispersion Phenomena in Micro Pattern Gas Detectors with a Resistive Anode}\par}
+{\small\color{gold}模拟与宇宙线数据，\S{}2--4\par}
+把初级电离簇、漂移扩散、电阻层电荷展宽、探测器本征脉冲和电子学串联，计算有限面积读出垫随时间收到的信号，比较中央一行五个垫的波形。
+\note{\textbf{装置与数据}\quad 图 5。矩形垫从长条的一维积分扩展到两个有限方向。X 射线试验用含碳 Kapton 与 $50\um$ 胶；宇宙线对照用 15 cm 漂移 TPC。不可直接沿用 [01] 的 Mylar 方阻。}
+
+\textbf{\color{teal}原文式（1）至（4）。} 初始云团在两个坐标上各有 RMS 宽度 $w$。令 $s^2(t)=w^2+2ht$，放大后总电荷为 $Q$。二维面密度与条形积分不同。
+
+
+\begin{equation}
+\rho(x,y,t)=\frac{Q}{2\pi s^2(t)}
+\exp\left[-\frac{(x-x_0)^2+(y-y_0)^2}{2s^2(t)}\right].
+\end{equation}
+
+
+定义标准正态累积分布 $\Phi$，令 $F_x=\Phi((x_+-x_0)/s)-\Phi((x_--x_0)/s)$，$F_y$ 同理。矩形垫的电荷是 $Q_p(t)=QF_xF_y$。这与原文两个误差函数之差的乘积等价。若沿 $y$ 无限长，$F_y=1$，退化为 01 的长条情形。
+
+\textbf{\color{teal}怎样从电子叠加到示波器。} 式（5）至（7）分别处理感应上升、纵向扩散和电子学。前者用上升时间 $T_r$ 内从 0 到 1 的线性斜坡，纵向扩散用到时高斯核。每个电离簇按自身位置、漂移到时和电荷计算，再按时间平移求和。要复核文末五垫对照，须同时检查中央垫的峰高和邻垫的峰时。只拟合总量会丢失两个方向的积分边界。
+
+\textbf{\color{teal}论文结果}　模型同时描述了主垫与邻垫的实测脉冲。对照对象由单一位置残差扩展到各垫的时间序列。
+
+\textbf{\color{teal}适用范围}　这是 01 的前向模型延伸。它给出已知沉积如何产生波形的证据，未证明从波形反求多层电荷具有唯一解。
+\topic{附录 B　/　文献 03}{什么时候可以用二维扩散描述电阻膜？}{art03}\hypertarget{p03}{}
+{\small\bfseries Riegler（2016）\quad\href{https://arxiv.org/pdf/1602.07949}{Electric fields, weighting fields, signals and charge diffusion in detectors including resistive materials}\par}
+{\small\color{gold}解析理论，\S{}6.1、\S{}8.2\par}
+在多层平行介质中求电势、权重场及其时间响应，分析体电阻、薄电阻层和导体边界对感应的影响。
+\note{\textbf{装置与数据}\quad 式（149）至（151）及图 23 为带接地平面的导电薄层边值问题。$b$ 是薄膜到参考面的法向距离，与读出分段宽度或放大间隙无关。}
+
+\textbf{\color{teal}原文式（150）至（151）。} 设膜的面电荷密度为 $\rho_s$，电势为 $\phi$，面电流密度为 $\mathbf K$。由薄膜欧姆定律与连续性方程，
+
+
+\begin{equation}
+\mathbf K=-\frac{1}{R_\square}\nabla_\parallel\phi,\qquad
+\frac{\partial\rho_s}{\partial t}=\frac{1}{R_\square}\nabla_\parallel^2\phi.
+\end{equation}
+
+
+从第二式变为扩散方程还需要局域关系 $\rho_s=C_A\phi$。原文平行平面示例中，接地面距膜 $b$，$C_A=\varepsilon_0/b$。代入得
+
+
+\begin{equation}
+\frac{\partial\rho_s}{\partial t}=\frac{1}{R_\square C_A}\nabla_\parallel^2\rho_s.
+\end{equation}
+
+
+\textbf{\color{teal}为何这一近似重要。} 当电荷在长度 $b$ 内变化剧烈，某处电势会受周围电荷显著影响，局域电容近似变差。图 23 对比了早期集中电荷与高斯近似。由此可知，晚时数据能用一个扩散常数描述，并不保证它能预测最早几个采样点。判断时要把初始云团尺度与电极距离一起列出。
+
+\textbf{\color{teal}论文结果}　薄膜上的电荷演化在特定近似下可化为扩散问题。电荷到读出信号还需要考虑几何和边界对电场的作用。
+
+\textbf{\color{teal}适用范围}　02 的有效模型有适用条件。改变绝缘层厚度、读出结构或所考察的空间尺度时，需要重新检查局域电容近似。
+\topic{附录 B　/　文献 04}{离散电阻条也能直接套用连续膜模型吗？}{art04}\hypertarget{p04}{}
+{\small\bfseries Janssens 等（2023）\quad\href{https://arxiv.org/pdf/2304.01883}{Studying signals in particle detectors with resistive elements such as the 2D resistive strip bulk MicroMegas}\par}
+{\small\color{gold}会议论文，数值模拟，图 4、\S{}4\par}
+对二维电阻条 Micromegas 采用有限元方法求动态权重势，利用界面条件与坐标变换处理大面积薄结构，模拟 80 GeV/c $\mu$ 子经过后邻条信号。
+\note{\textbf{装置与数据}\quad 第 2、3 节。薄膜示例中的五个 $5\times5$ mm$^2$ 垫用于边界计算。图 4 则是电阻条模型，使用一阶单极整形模拟 APV25，达峰时间 50 ns，仍可得到双极性总信号。}
+
+\textbf{\color{teal}原文式（2.1）。} 在三维有限元模型中把厚度为 $d$ 的薄膜当作界面。按文中法向约定，上下两侧电流密度的跳变满足
+
+
+\begin{equation}
+\mathbf n\cdot(\mathbf J_1-\mathbf J_2)
+=-\nabla_T\cdot\left[d\left(\sigma+\varepsilon_0\varepsilon_r\partial_t\right)\nabla_T V\right].
+\end{equation}
+
+
+$\nabla_T$ 沿膜面求导，$\sigma=1/(R_\square d)$ 是体电导率，$\varepsilon_r$ 为相对介电常数。右端一项传导，一项随时间变化。法向电流差与面上电流散度的单位均为 A/m$^2$。
+
+\textbf{\color{teal}图 4 怎样产生。} 用界面条件和电阻条接地边界求各读出条的时变权重势，再结合电子和离子轨迹计算各条信号。横轴改为读出条号，逐条寻找峰时，得到模拟的 V 形。峰时同时受传输和离子运动影响。由 V 形本身倒推出唯一的面电阻并不成立。
+
+\textbf{\color{teal}论文结果}　模拟的峰时随条号出现 V 形结构。作者指出最终波形中离子贡献很大，结果对离子迁移率敏感。
+
+\textbf{\color{teal}适用范围}　文末仍把 SPS 数据比对列作后续工作。此处的 V 形是计算结果，引用时应与 01 的实测分开。
+\topic{附录 B　/　文献 05}{电阻层对早期计时信号的影响有多大？}{art05}\hypertarget{p05}{}
+{\small\bfseries Janssens 等（2025）\quad\href{https://arxiv.org/abs/2512.19120}{Design, simulation and performance of the resistive-anode PICOSEC Micromegas detector}\par}
+{\small\color{gold}PICOSEC 模拟与单通道原型，摘要、图 6\par}
+用时变权重场与 Garfield++ 分析电阻层产生的延迟成分，同时研究高通量下的欧姆压降。用单光电子原型做实验表征。
+\note{\textbf{装置与数据}\quad 图 6 是中心 1 cm 方垫计算。图 7 的实物为圆形有源区，图形化 DLC 在 $50\um$ Kapton 上，以 $10\um$ 环氧胶固定，另有三条延伸部连接偏压。微网节距 $45\um$、丝径 $18\um$。}
+
+\textbf{\color{teal}原文式（14）至（15）、图 6。} 当垫宽远大于放大间隙 $g$ 时，厚度为 $d$、相对介电常数为 $\varepsilon_r$ 的绝缘层使瞬时权重场改变。原文定义相对幅度
+
+
+\begin{equation}
+f_p=\frac{E^p(d)}{E^p(0)}=\frac{\varepsilon_r g}{d+\varepsilon_r g}.
+\end{equation}
+
+
+在该结构中 $f_p=0.89$。因此，即使延迟部分在电子峰期间很小，瞬时分量仍比无绝缘层的参照低约 11\%。幅度损失和波形展宽是两个可分离的问题。
+
+\textbf{\color{teal}原文式（1）。} 正方形边长为 $a$ 时，最慢泄放模的近似时间为
+
+
+\begin{equation}
+\tau_{11}\simeq\frac{R_\square}{2\pi^2}(C_1+C_2),\qquad
+C_1+C_2\simeq a^2\left(\frac{\varepsilon_1}{d}+\frac{\varepsilon_2}{g}\right).
+\end{equation}
+
+
+这里两项是整块面积对应的电容，单位为 F。方阻升高会拉长泄放时间。图 6 关心的约 1 ns 前沿和更迟的信号尾部因而有不同表现。
+
+\textbf{\color{teal}论文结果}　作者报告在研究的结构中，方阻高于约 100 k$\Omega$/$\square$ 时信号前沿得到保持。
+
+\textbf{\color{teal}适用范围}　这里看的是前沿。邻条晚峰和中心垫早期信号可以同时出现。该方阻条件不能用作其他几何的通用阈值。
+\topic{附录 B　/　文献 06}{X/Y 两层读出的电荷不对称能由结构改变吗？}{art06}\hypertarget{p06}{}
+{\small\bfseries Ghrear 等（2024）\quad\href{https://arxiv.org/abs/2410.00048}{A Comparison of Micromegas with x/y Strip Charge Readouts for Directional Recoil Detection}\par}
+{\small\color{gold}正交条构型实测，式（3）与图 12\par}
+比较九种正交条 Micromegas，条由 VMM3a 读出，网极另测脉冲高度。作者同时检查增益、分辨率和两个方向的电荷分配。
+\note{\textbf{装置与数据}\quad 表 1。上层 $y$、下层 $x$。固定 12 mm 漂移区和 420 V/cm 漂移场。UH 两板各有四区，另有独立的 UoS 板。四区上下条宽及信号比见正文第 5 节。}
+
+\textbf{\color{teal}图 12 的定义与式（3）。} 对通过聚类的铁-55 事例，以下层条和上层条各自测得的电子数构造比值。增益分辨率另外按平均增益 $G$ 拟合。
+
+
+\begin{equation}
+CS=\frac{1}{N}\sum_{i=1}^N\frac{n_{\mathrm{lower},i}}{n_{\mathrm{upper},i}},\qquad
+\frac{\sigma_G}{G}=\sqrt{\left(\frac{\beta}{G}\right)^2+\gamma^2}.
+\end{equation}
+
+
+$\beta$ 控制低增益区，$\gamma$ 是高增益渐近值。作者给出的 UH DLC、UH NoDLC 和 UoS 的 $\gamma$ 分别为 0.100、0.126、0.097。该拟合描述增益谱宽度，与上下读出分配是不同观测量。
+
+\textbf{\color{teal}数值辨析。} UH DLC 的四个区域平均比值依次为 0.41、0.23、0.16、0.09。对代表性比值 0.41，下层占上下总和的份额是 $0.41/1.41\simeq29.1\%$。若逐事件比值波动，先算平均比值再做转换与逐事例算份额再平均不严格相等。比较不同论文时必须保留分母定义。
+
+\textbf{\color{teal}论文结果}　DLC 构型可达到更高最大增益，空间分辨率未见明显变化。下层条信号减小，缩窄上层正交条可缓解该效应。
+
+\textbf{\color{teal}适用范围}　支持把读出方向、条宽和上下层几何分开考察。上述共享比和增益宽度无法直接给出逐采样点的响应误差或联合反演精度。
+\topic{附录 B　/　文献 07}{单电子幅度波动有多大？}{art07}\hypertarget{p07}{}
+{\small\bfseries Zerguerras 等（2009）\quad\href{https://arxiv.org/pdf/0901.2882}{Single electron response and energy resolution of a Micromegas detector}\par}
+{\small\color{gold}单电子实验，摘要与增益谱\par}
+用激光产生受控数量电子，在 160 $\mu$m 放大间隙、常压 Ne/异丁烷 95/5 条件下测量不同增益的单电子谱，用 Polya 分布拟合。
+\note{\textbf{装置与数据}\quad 装置章。镍网分隔 1.6 mm 漂移区与 $160\um$ 放大区。石英表面的 Ni-Cr 光电极与激光共同控制初级电子数。测得的增益谱未提供按读出条分解的时间结构。}
+
+\textbf{\color{teal}原文式（1）至（4），写为归一化密度。} 用 $G$ 表示单电子雪崩的随机增益，$\bar G$ 为均值，$\theta$ 为 Polya 形状参数。
+
+
+\begin{equation}
+p(G)=\frac{(1+\theta)^{1+\theta}}{\bar G\,\Gamma(1+\theta)}
+\left(\frac{G}{\bar G}\right)^\theta e^{-(1+\theta)G/\bar G},
+\quad f=\frac{\operatorname{Var}(G)}{\bar G^2}=\frac{1}{1+\theta}.
+\end{equation}
+
+
+若初级电子数 $N$ 与独立同分布的各次增益独立，噪声与二者独立且均值为零，以输出电子数计量的总量 $S$ 满足
+
+
+\begin{equation}
+\frac{\operatorname{Var}(S)}{E[S]^2}=
+\frac{f}{E[N]}+\frac{\operatorname{Var}(N)}{E[N]^2}
++\frac{\sigma_I^2}{\bar G^2 E[N]^2}.
+\end{equation}
+
+
+\textbf{\color{teal}读数。} 固定一个初级电子且忽略电子学噪声，$f=0.31$ 对应相对标准差约 56\%，并非 31\%。只有 $\operatorname{Var}(N)=F E[N]$ 时，前两项才合并为 $(f+F)/E[N]$。若各通道共享同一增益，幅度项还会使它们相关。
+
+\textbf{\color{teal}论文结果}　三个工作增益下得到的相对增益方差为 0.31 $\pm$ 0.02。这个量是增益方差除以平均增益的平方。
+
+\textbf{\color{teal}适用范围}　提供幅度随机性的实验尺度。它不能直接给出同一次雪崩在不同条、不同采样时刻的联合协方差。
+\topic{附录 B　/　文献 08}{只使用各垫电荷能否拟合径迹？}{art08}\hypertarget{p08}{}
+{\small\bfseries Karlen 等（2005）\quad\href{https://arxiv.org/pdf/physics/0509051}{TPC Performance in Magnetic Fields with GEM and Pad Readout}\par}
+{\small\color{gold}磁场中 GEM TPC，附录 B.5--B.7\par}
+用宇宙线和激光数据研究小型 TPC。把局部径迹表示成一段线，与高斯扩散卷积，在各垫范围内计算预期电荷份额，再与观测份额比较。
+\note{\textbf{装置与数据}\quad 图 1 与附录 B。30 cm 漂移 TPC 后接双 GEM，两个读出板分别采用 $2\times7$ 和 $1.2\times7$ mm$^2$ 的垫。文中以不同磁场和扩散条件研究有限垫宽的影响。}
+
+\textbf{\color{teal}附录 B.4--B.7。} 对同一行的垫，设 $N_i$ 是测得的电子数，$g$ 为平均气体增益。轨迹段经高斯扩散后，在第 $i$ 个垫上积分得 $I_i$。把各垫的响应归一化为份额。
+
+
+\begin{equation}
+n_i=N_i/g,\qquad p_i=I_i/\sum_j I_j,\qquad
+\log L_{\mathrm{row}}=\sum_i n_i\log p_i+\mathrm{const}.
+\end{equation}
+
+
+原文对非整数 $n_i$ 使用多项分布的连续延拓。若远处某垫偶有噪声而 $p_i$ 近零，单个 $\log p_i$ 会支配拟合。作者另给出
+
+
+\begin{equation}
+p_i'=\frac{p_i+p_{\mathrm{noise}}}{1+n_{\mathrm{pad}}p_{\mathrm{noise}}}.
+\end{equation}
+
+
+分母保持同一行的概率和为 1。改变径迹与该行交点、入射方向和扩散宽度都会改变 $I_i$。若所有 $I_i$ 同乘一个常数，$p_i$ 不变。这解释了为何该目标能利用相对分配测位置，却不能单靠概率归一化反求绝对增益。
+
+\textbf{\color{teal}论文结果}　给出将轨迹方向、扩散宽度和有限垫尺寸一起纳入空间响应的拟合方法，研究径迹分辨与双径迹分离。
+
+\textbf{\color{teal}适用范围}　这是共享比例方法的代表。径迹角会改变预测份额，但目标函数没有逐采样点比较完整时间波形。
+\topic{附录 B　/　文献 09}{如何从束流数据表征电阻层的空间非均匀性？}{art09}\hypertarget{p09}{}
+{\small\bfseries Attié 等（2021）\quad\href{https://arxiv.org/pdf/2106.12634}{Characterization of resistive Micromegas detectors for the upgrade of the T2K Near Detector Time Projection Chambers}\par}
+{\small\color{gold}T2K ERAM 原型，DESY 电子束，图 20 前后\par}
+利用多个垫的电荷占比定位，结合邻垫的信号时间结构提取局部 RC 参数，并绘制面内分布。
+\note{\textbf{装置与数据}\quad 第 2--4 节，图 1、4。15 cm 短腔，$128\um$ 放大区，方阻约 $200\,\mathrm{k}\Omega/\square$，$75\um$ 胶，AFTER 采样 40 ns。研究角度是径迹在读出面内相对垫边的角度。}
+
+\textbf{\color{teal}原文式（4）、（5）和图 20--21。} 先用电荷份额与垫响应函数 PRF 的差确定位置，再用 02 的矩形面积积分预测主垫和邻垫的波形。宽度参数满足
+
+
+\begin{equation}
+s^2(t)=\omega^2+\frac{2t}{R_\square C_A}.
+\end{equation}
+
+
+$\omega$ 是电荷到达阳极时的横向宽度。实际流程先用主垫拟合电子学响应，再同时拟合两邻垫。两垫因距离不同，各自采用不同的电荷函数，但共用 RC 和电子学参数。水平径迹只约束一个横向坐标，不能由此宣称完成二维局域定位。
+
+作者还用峰时差做交叉检查。记主垫峰时减左右两个邻垫峰时为 $\Delta t_1,\Delta t_2$，垫长为 $L$，穿越位置相对中心的带符号偏移为 $y_0$。沿论文编号方向，
+
+
+\begin{equation}
+\Delta t_1-\Delta t_2=(R_\square C_A)Ly_0.
+\end{equation}
+
+
+\textbf{\color{teal}可辨识性。} 用一组不同位置的事件拟合峰时差对 $y_0$ 的斜率，除以 $L$ 即可估计 $R_\square C_A$。在 $y_0=0$ 左右延迟相同，直接逐事件除以偏移会失去约束。这个关系针对论文的近似几何与取峰定义。图 21 的两种 RC 图给出同数量级结果。
+
+\textbf{\color{teal}论文结果}　测试角度内报告空间分辨率优于 600 $\mu$m、能量分辨率优于 9\%。RC 图给出了不同区域的响应差异。
+
+\textbf{\color{teal}适用范围}　先估位置再研究响应，位置估计与材料参数标定存在依赖。不能把这里的空间分辨率归给后来的联合波形估计器。
+\topic{附录 B　/　文献 10}{共享位置标定如何覆盖不同方向与漂移距离？}{art10}\hypertarget{p10}{}
+{\small\bfseries Attié 等（2022）\quad\href{https://arxiv.org/pdf/2212.06541}{Analysis of test beam data taken with a prototype of TPC with resistive Micromegas for the T2K Near Detector upgrade}\par}
+{\small\color{gold}T2K 原型束流与模拟，式 7、图 16--17\par}
+用垫电荷占比和拟合径迹相对垫中心的位置建立垫响应函数 PRF。迭代更新位置与响应，并按入射方向组织相邻垫。
+\note{\textbf{装置与数据}\quad 第 3 节。ERAM-01 与 97.25 cm 最大漂移距离的原型腔组合。$50\um$ Apical 配 $150\um$ 胶。试验分别取 200 和 412 ns 电子学达峰时间。}
+
+\textbf{\color{teal}原文式（7）。} 令 $Q_{\mathrm{cl}}$ 为同一簇的电荷，$x_p$ 为垫中心。把实测电荷比例对预期响应函数的偏离作为残差。
+
+
+\begin{equation}
+\chi^2(x)=\sum_p\frac{[Q_p/Q_{\mathrm{cl}}-\mathrm{PRF}(x-x_p)]^2}{s_p^2},
+\qquad s_p=\frac{\sqrt{Q_p}}{Q_{\mathrm{cl}}}.
+\end{equation}
+
+
+这是文中采用的统计权重写法。各比例分母相同，和为 1，因此严格的份额协方差一般有非对角项。该式是加权定位准则，不能当成完整联合噪声模型。
+
+\textbf{\color{teal}迭代过程。} 重心给出初值，拟合径迹估算各簇交点，把电荷比例对相对位置的散点用两个多项式的比值拟合。固定这条 PRF 重新求各簇位置，再拟合径迹。按漂移距离和倾角分别标定，文中通常约三次迭代后改善趋稳。报告的分辨率来自簇位置残差分布宽度。
+
+\textbf{\color{teal}论文结果}　在所研究角度与漂移距离内，作者报告空间分辨率优于 800 $\mu$m，dE/dx 分辨率优于 10\%。模拟再现了主要变化趋势。
+
+\textbf{\color{teal}适用范围}　这是用电荷比例完成定位的实测参照。与 09 的范围和测量指标不同，不能将 600 与 800 $\mu$m 解读为算法退步。
+\topic{附录 B　/　文献 11}{一次局域沉积能否同时拟合位置、到时、增益与扩展？}{art11}\hypertarget{p11}{}
+{\small\bfseries Attié 等（2023）\quad\href{https://arxiv.org/pdf/2303.04481}{Characterization of Charge Spreading and Gain of Encapsulated Resistive Micromegas Detectors for the Upgrade of the T2K Near Detector Time Projection Chambers}\par}
+{\small\color{gold}T2K X 射线扫描，式 14、\S{}7.1、图 18--20\par}
+在主垫周围 3$\times$3 区域选至少三个垫拟合 ADC 波形。低于 70 ADC 峰值的垫不参与，幅度不确定度取 6 ADC。共同拟合起始时间、二维坐标、RC 和倍增后总电荷。
+\note{\textbf{装置与数据}\quad 图 9、17--20。铁-55 准直孔直径 1.5 mm，单垫尺寸 $11.18\times10.09$ mm$^2$。本试验是局域 X 射线照射，漂移距离与长腔束流不同。}
+
+\textbf{\color{teal}这篇的核心是把局域沉积变成一组可拟合的 ADC 采样值。} 原文式（1）至（3）标定电子学，式（10）至（13）计算垫上电荷，式（14）接通这两部分。下文把原文电子学参数 $Q$ 记为 $Q_s$，避免与雪崩电荷 $Q_e$ 混淆。
+
+\textbf{\color{teal}第一步，确定单位电荷的电子学脉冲。} 设 $u=\omega_s t$，$v=(u/2)\sqrt{4-Q_s^{-2}}$，则正时间的理想脉冲形状和标定响应是
+
+
+\begin{equation}
+f(t)=e^{-u}+e^{-u/(2Q_s)}
+\left[\sqrt{\frac{2Q_s-1}{2Q_s+1}}\sin v-\cos v\right],
+\end{equation}
+
+
+
+\begin{equation}
+D(t)=\frac{4096\ \mathrm{ADC}}{120\ \mathrm{fC}}\frac{f(t)}{f_{\max}}.
+\end{equation}
+
+
+负时间取零。$\omega_s$ 和 $Q_s$ 由电子学标定确定。120 fC 对应 4096 ADC 的峰值关系针对脉冲电流注入。若同量电荷分时到达，波峰会改变，直接以峰值除以该增益可能产生偏差。
+
+\textbf{\color{teal}第二步，预测九垫内每一垫。} 以沉积时刻 $t_0$ 为起点，令 $\tau=t-t_0$。当 $\tau>0$ 时，按 02 的矩形积分计算
+
+
+\begin{equation}
+Q_p(\tau)=Q_eF_{x,p}(\tau)F_{y,p}(\tau),\qquad
+s^2(\tau)=(0.540\ \mathrm{mm})^2+\frac{2\tau}{R_\square C_A}.
+\end{equation}
+
+
+原文 X 射线台架漂移距离 3 cm，DLC 电压 350 V，采样 40 ns，达峰时间 412 ns。横向 RMS 固定为 540 $\mu$m，约 4.5 ns 的纵向时间展宽在拟合中忽略。改变位置会改变各垫的积分上下限与中心之间的距离。
+
+\textbf{\color{teal}第三步，原文式（14）为什么对电子学响应求导？}
+
+
+\begin{equation}
+S_p=Q_p*D'=\frac{dQ_p}{dt}*D.
+\end{equation}
+
+
+星号表示时间卷积。$Q_p$ 表示一段时间内随扩展变化的覆盖电荷，$D$ 是单位冲激电流对应的波形。零初始、因果条件下，可把导数从电荷移到响应上。若 $Q_p$ 在沉积时跳变，导数包含瞬时项。离散计算时漏掉首个跳变会漏掉早期信号。量纲上，fC 乘 ADC/(fC·ns) 再对 ns 积分得到 ADC。
+
+\clearpage\subt{第 11 篇续　从波形回到局域参数}
+
+\textbf{\color{teal}第四步，按 \S{}7.1 的拟合条件写出等价残差准则。} 记 $d_{pk}$ 为垫 $p$ 第 $k$ 个采样，$\mathcal P$ 为通过阈值的垫。下式是按作者误差设定重写的对角加权形式。
+
+
+\begin{equation}
+\chi^2(t_0,x_0,y_0,R_\square C_A,Q_e)
+=\sum_{p\in\mathcal P}\sum_k
+\left[\frac{d_{pk}-S_p(t_k-t_0)}{6\ \mathrm{ADC}}\right]^2.
+\end{equation}
+
+
+每个事例只用一组共同的五个参数。主垫周围九垫中，峰值低于 70 ADC 的剔除，至少要有三垫。图 18 展示四个波形同时拟合，图 19 检查 RC 分布与铁-55 能谱，图 20 检查拟合质量和准直孔形状。孔形相符可检验位置分布，无法提供逐事件真实位置。
+
+\textbf{\color{teal}由线性结构推得的简化。} 固定其余四个参数，把 $Q_e=1$ 的预测堆成向量 $a$。在固定样本、固定正定权重 $W$、幅度无约束时，
+
+
+\begin{equation}
+\widehat Q_e=\frac{a^T Wd}{a^T Wa}.
+\end{equation}
+
+
+局域模型只有一个线性幅度，故每个几何候选对应一个标量投影。原文没有声明程序采用了这一消元步骤。若 $Q_e$ 以电子数给出，输入以 fC 标定的响应时，须按每个电子约 $1.602\times10^{-4}$ fC 转换。
+
+\textbf{\color{teal}论文结果}　作者用模型表征电阻阳极上的扩展和增益，扫描所得能量分辨率约 10\%。这是同一局域信号上多个物理量联合估计的实例。
+
+\textbf{\color{teal}适用范围}　拟合共享一个局域沉积的位置和总量。没有多个独立深度层，也未让一条未知径迹的角度自由变化。
+\topic{附录 B　/　文献 12}{有无同时调整径迹形状和多个电荷的全波形方案？}{art12}\hypertarget{p12}{}
+{\small\bfseries Levorato（2024）\quad\href{https://indico.cern.ch/event/1431318/attachments/2900312/5085901/Stefano_Levorato_CERN-T2K-Seminar-19072024_v6.pdf#page=83}{Technical challenges for the new T2K High Angle TPCs}\par}
+{\small\color{gold}CERN 研讨会报告，第 82--85 页\par}
+第 83 页用垫峰值建立局部坐标，沿 v 方向约每 5 mm 放一个自由电荷点。扩散模型预测邻垫波形，沿 u 移动各点，最小化实测与模板的 $\chi^2$。
+\note{\textbf{装置与数据}\quad 第 82--85 页。HA-TPC 的 ERAM 垫阵列。源点间距沿局部径迹坐标定义，与电子学采样换算的漂移深度无直接对应关系。}
+
+\textbf{\color{teal}第 83 页公开的做法。} 峰值用于建立轨迹局部坐标 $(v,u)$。沿 $v$ 轴按约 5 mm 间距设置电荷点，允许各点电荷自由改变，沿 $u$ 调节位置，使周围各垫波形与预测一致。报告以流程列出这些操作，未给出全部矩阵细节。
+
+\textbf{\color{teal}按报告步骤建立的数学表示。} 令 $j$ 标记电荷点，$p$ 标记垫，$k$ 标记采样。以单位电荷的波形为列，
+
+
+\begin{equation}
+A_{(p,k),j}(g)=s_p(t_k;v_j,u_j(g)),\qquad
+\widehat y_{pk}=\sum_j A_{(p,k),j}(g)q_j.
+\end{equation}
+
+
+例如 $P$ 个垫、$K$ 个采样、$J$ 个电荷点，$A$ 的维数是 $PK\times J$。在固定权重、无约束且满列秩的示例中，可以对给定几何 $g$ 先求电荷，再比较剩余误差。
+
+
+\begin{equation}
+q_*(g)=(A^TWA)^{-1}A^TWy,\qquad
+F(g)=[y-Aq_*]^TW[y-Aq_*].
+\end{equation}
+
+
+\textbf{\color{teal}从 11 到 12 难在哪里？} 11 的一个幅度变成 $J$ 个自由幅度。若两列在采样后完全相同，只有对应电荷之和能由数据确定。即使目标值很小，两个电荷各自仍不确定。报告没有公开足够信息来确认其使用上面的解析内解、权重矩阵结构、非负约束或秩处理，也没有给出同一算法下完整角度验证。
+
+\textbf{\color{teal}报告内容}　报告明确画出了跳过聚类、直接拟合多垫波形的方案。这是本次选读中与自由电荷和几何联合求解最接近的材料。
+
+\textbf{\color{teal}适用范围}　间距沿局部径迹坐标。第 84--85 页转向按模块调整 LogQ 参数，后页约 0.45 mm 的初步结果不能直接归给第 83 页全波形方案。
+\topic{附录 B　/　文献 13}{升级后的 T2K 实际用什么流程报告性能？}{art13}\hypertarget{p13}{}
+{\small\bfseries Aivazelis 等（2025）\quad\href{https://arxiv.org/pdf/2511.18650}{Performance of the High-Angle Time Projection Chambers in the Upgraded T2K Off-Axis Near Detector}\par}
+{\small\color{gold}宇宙线、中微子数据与模拟，\S{}8.2、式 12\par}
+先初拟径迹、估计局部角度，再选水平、垂直或对角聚类。文中还讨论按模型峰值与总电荷比例，从被穿过垫的峰值估计电荷的 XP 方法。
+\note{\textbf{装置与数据}\quad 图 4 与第 8 节。单模块 1152 垫，32 个 ERAM 的方阻和介质厚度经匹配。ERAM 29 有别于常规叠层，分析按模块标定。}
+
+\textbf{\color{teal}\S{}8.2、式（7）的 LogQ 定位。} 设主垫电荷 $Q_0$，相邻两垫 $Q_1,Q_2$。靠近边缘时主垫与强邻垫接近，靠近中心时两邻垫相似。作者据此选用不同的比值。
+
+
+\begin{equation}
+r_{\mathrm{edge}}=\ln(Q_1/Q_0),\qquad r_{\mathrm{center}}=\ln(Q_2/Q_1),\qquad
+f(r)=\alpha r+\beta r^3.
+\end{equation}
+
+
+方向由邻垫所在侧确定，位移按半垫宽换算。先用重心拟合轨迹，再用轨迹预测偏移标定奇次多项式，迭代十次。不同模块与不同的 10 cm 漂移距离区间分别标定。两边电荷必须为正，对数才有定义。
+
+\textbf{\color{teal}式（9）至（12）的 XP 电荷估计。} 设 $d_\perp$ 为到局部直线的垂距，$\lambda$ 为单位长度电荷，$x$ 为漂移距离。线电荷在垂直于线的方向展宽，
+
+
+\begin{equation}
+\rho=\frac{\lambda}{\sqrt{2\pi}s}\exp[-d_\perp^2/(2s^2)],\qquad
+s^2=\frac{2t}{R_\square C_A}+xD_T^2.
+\end{equation}
+
+
+对垫面积积分后卷积电子学响应，得到模型峰值 $S_{\mathrm{model}}^{\max}$。用模型峰值相对总量的比例标定实测峰值，
+
+
+\begin{equation}
+Q_{\mathrm{real}}=S_{\mathrm{real}}^{\max}\frac{Q_{\mathrm{model}}}{S_{\mathrm{model}}^{\max}}.
+\end{equation}
+
+
+模型生成了整条脉冲，但这个估计器最终使用峰值。两条峰值相同而尾部不同的实测波形，在同一模型换算下得到相同的电荷，12 的逐采样残差则能区分它们。
+
+\textbf{\color{teal}论文结果}　论文报告测试范围内空间分辨率优于 800 $\mu$m，dE/dx 分辨率优于 10\%。自适应聚类减少了对预知束流方向的依赖。
+
+\textbf{\color{teal}适用范围}　XP 的电荷估计使用峰值和模型换算因子。即使它也可免聚类，也不能据此认定 12 的逐时间点拟合已经获得上述性能。
+\topic{附录 B　/　文献 14}{小角度和大角度是否应使用同一种定位量？}{art14}\hypertarget{p14}{}
+{\small\bfseries Iakovidis（2013）\quad\href{https://arxiv.org/pdf/1310.0734}{The Micromegas Project for the ATLAS Upgrade}\par}
+{\small\color{gold}ATLAS Micromegas 束流，\S{}3.1、图 6\par}
+在 5 mm 漂移区用每条的到时换算深度，拟合短径迹，再将 $\mu$TPC 位置与电荷重心位置结合。文中 Ar/CO$_2$ 93/7、600 V/cm 下漂移速度约 4.7 cm/$\mu$s。
+\note{\textbf{装置与数据}\quad 图 6。5 mm 气体间隙，$400\um$ 条距的束流原型。气体 Ar/CO$_2$（93/7）。这里只取该原型的数值，未混用后来的大面积 NSW 模块。}
+
+\textbf{\color{teal}按 \S{}3.1 和图 6 重写几何关系。} 沿电场取 $z$，条中心为 $x_i$，扣除共同时间参考 $t_0$，匀速漂移时
+
+
+\begin{equation}
+z_i=v_d(t_i-t_0),\qquad x_i=x_m+(z_i-d/2)\tan\alpha.
+\end{equation}
+
+
+这里用漂移间隙中面 $d/2$ 定义位置 $x_m$，角度相对法线。重心法给 $x_{\mathrm{CC}}=\sum_i Q_i x_i/\sum_i Q_i$。逐条计时则由一系列 $(x_i,z_i)$ 拟合线段。前者忽略条间时间差，后者需要足够多的有效条。
+
+\textbf{\color{teal}几何估算。} 文中漂移速度 4.7 cm/$\mu$s 相当于 47 $\mu$m/ns，穿越 5 mm 约 106 ns。30$^\circ$ 径迹在读出平面的投影宽约 2.89 mm，即约 7.2 个 400 $\mu$m 条距。正入射时该几何跨度为零，条间共享仍可提供重心定位。图 6 的组合方法正是利用二者随角度的互补性。几何条距数与实际过阈条数有区别。
+
+\textbf{\color{teal}论文结果}　400 $\mu$m 条距原型正入射空间分辨率约 65 $\mu$m。组合定位在约 10$^\circ$ 附近改善明显，所示角度范围内达到 100 $\mu$m 以内。
+
+\textbf{\color{teal}适用范围}　横轴是入射角，纵轴是位置分辨率。此图不能当作重建角度误差随角度的测量。
+\topic{附录 B　/　文献 15}{磁场中何时应使用重心，何时使用逐条计时？}{art15}\hypertarget{p15}{}
+{\small\bfseries Alexeev 等（2019）\quad\href{https://arxiv.org/pdf/1908.06253}{Triple GEM performance in magnetic field}\par}
+{\small\color{gold}三层 GEM 束流，图 7--8、\S{}6\par}
+改变入射方向、电场、气体与漂移间隙，比较电荷重心和 $\mu$TPC 法。洛伦兹漂移与径迹倾斜的相对方向使信号聚焦或散开，改变可用条数。
+\note{\textbf{装置与数据}\quad 图 5--8。三层 GEM，$650\um$ 条距。SRS 配 APV25，25 ns 采样。图 8 的 1 T 条件使用 5 mm 转换区和 Ar/异丁烷（90/10）。}
+
+\textbf{\color{teal}原文式（4.1）。} 总到时里含有第一片 GEM 到阳极之间的传输时间 $\bar t$。仅保留漂移区部分以估算初级电子深度。
+
+
+\begin{equation}
+z_i=v_d(t_i-\bar t),\qquad \sigma_{z_i}\simeq v_d\sigma_{t_i}.
+\end{equation}
+
+
+第二式是固定速度与偏置下的一阶传播。作者同时考虑有限条距和条电荷占比引起的横向误差，用直线拟合逐条点。
+
+\textbf{\color{teal}为什么边条会拉偏角度？} 若簇边缘通过电容耦合复制邻条的时间，该点增加了横向跨度，却几乎没有增加深度跨度。以两点近似，$\tan\alpha=\Delta x/\Delta z$ 将被放大。论文在无磁场倾斜数据上研究了利用邻条时差和电荷比降权或压制边缘条的办法。
+
+\textbf{\color{teal}磁场下的几何解释。} 取电子横向漂移抵消入射斜率的符号约定，忽略扩散时 $L_x\simeq d|\tan\alpha-\tan\theta_L|$。当二者接近，信号聚焦，逐条计时可用点减少。符号相反时展宽。该式是图 7 的简化几何表达，图 8 展示两种方法的实测变化。
+
+\textbf{\color{teal}论文结果}　在 1 T、$-$30$^\circ$ 至 +30$^\circ$ 的扫描中，组合重建的空间分辨率约为 100--120 $\mu$m。只有少数条有信号时，逐条计时拟合缺少几何约束。
+
+\textbf{\color{teal}适用范围}　它解释了两种位置估计为何互补。带磁场的聚焦效应不能不加条件地搬到零磁场。
+\topic{附录 B　/　文献 16}{长整形之后，还能恢复每条的时间电荷分布吗？}{art16}\hypertarget{p16}{}
+{\small\bfseries Azmoun 等（2015）\quad\href{https://arxiv.org/pdf/1510.01747}{A Study of a Mini-drift GEM Tracking Detector}\par}
+{\small\color{gold}mini-drift GEM，\S{}4.4、图 16--17\par}
+在 16 mm 漂移区、400 $\mu$m 条距、25 ns 采样下，利用 APV25 脉冲响应对每个电极的采样序列做展开，并把展开产生的相关误差纳入后续聚类。
+\note{\textbf{装置与数据}\quad 图 1--2、16。16 mm 漂移区，三层 GEM，SRS 配 APV25，25 ns 采样。图 16 展示正交条版本的展开结果。Chevron 是另一台探测器。}
+
+\textbf{\color{teal}\S{}4.4 的反演对象。} 第 $i$ 个电极在第 $k$ 个 ADC 采样的波形可按已知 APV25 脉冲响应 $h$ 写成
+
+
+\begin{equation}
+y_{ik}=\sum_j H_{kj}q_{ij}+n_{ik},\qquad
+H_{kj}=h(t_k-\tau_j).
+\end{equation}
+
+
+这里 $q_{ij}$ 是在时片 $\tau_j$ 的沉积量。若时间片有宽度，$h$ 应按片内到时分布平均。原文用非线性数值最小化展开，并将展开后的相关误差用于聚类。图 16 对比了长尾去除前后的电荷图样。
+
+\textbf{\color{teal}为什么不能只传递逐点误差条？} 用固定线性展开 $\widehat q=My$ 举例，则 $V_{\widehat q}=MV_yM^T$。若某簇取两个相邻时片之和，
+
+
+\begin{equation}
+\operatorname{Var}(\widehat q_1+\widehat q_2)
+=V_{11}+V_{22}+2V_{12}.
+\end{equation}
+
+
+即使 ADC 噪声独立，两行展开权重也可能用了同一批采样，因而 $V_{12}$ 不一定为零。这个线性例子解释误差传播，并非原文非线性程序的实现。图 17 还消除了共同抖动等影响，因此不能从该图直接读取独立探测器的绝对性能。
+
+\textbf{\color{teal}论文结果}　论文给出原始信号到沉积图样的展开实例。作者说明消除共同时间抖动等贡献后，得到的是实际可达分辨率的乐观下限。
+
+\textbf{\color{teal}适用范围}　图 9、15 的角度结果出自其他流程。这里的完整协方差描述展开后的相关性，不能反推出输入端已估计全部跨条相关噪声。
+\topic{附录 B　/　文献 17}{电容耦合影响的是核心精度还是宽尾？}{art17}\hypertarget{p17}{}
+{\small\bfseries Herrmann（2019）\quad\href{https://edoc.ub.uni-muenchen.de/25055/1/Herrmann_Maximilian_G.pdf#page=98}{Series calibration of segmented and multi-layered micromegas modules for ATLAS}\par}
+{\small\color{gold}LMU 博士论文，\S{}7.2、图 7.17、7.21 附近正文\par}
+对 ATLAS Micromegas 的 $\mu$TPC 位置残差做双高斯拟合，随参考径迹斜率比较不同取时点及电容耦合修正前后的窄、宽分量与占比。
+\note{\textbf{装置与数据}\quad 第 6--7 章。大面积分段多层 NSW Micromegas。$\eta$ 层条距 $425\um$，立体层 $424.85\um$。条距与平行度校准先于分辨率比较。}
+
+\textbf{\color{teal}图 7.11 至 7.17 的处理逻辑。} 从相邻条扣除耦合贡献后，边缘假信号减少，部分脉冲也更难通过取时拟合。论文讨论了 30\% 的耦合修正设置。这个数字来自作者的器件与修正约定，不能解释为每个相邻通道都独立抽走 30\%。
+
+\textbf{\color{teal}图 7.17 的统计量如何解读。} 为看清双高斯的含义，以下改用归一化面积份额 $f$ 表示宽分量。位置残差 $r=x_{\mu\mathrm{TPC}}-x_{\mathrm{ref}}$ 的分布和均方误差满足
+
+
+\begin{equation}
+p(r)=(1-f)\mathcal N(r;\mu_n,\sigma_n^2)+f\mathcal N(r;\mu_b,\sigma_b^2),
+\end{equation}
+
+
+
+\begin{equation}
+E[r^2]=(1-f)(\sigma_n^2+\mu_n^2)+f(\sigma_b^2+\mu_b^2).
+\end{equation}
+
+
+如果拟合参数是峰高 $A_n,A_b$，则宽分量面积占比为 $A_b\sigma_b/(A_n\sigma_n+A_b\sigma_b)$。峰高比与面积比不可互换。原文明确报告宽窄分量和比例的变化方向。这里没有从曲线反推数值，也没有假定图中纵轴就是 $f$。
+
+\textbf{\color{teal}论文结果}　作者报告修正后两个分量均变窄，重建落入窄分量的比例增加，不同取时方法之间的差异也缩小。
+
+\textbf{\color{teal}适用范围}　本次已核图注与相邻正文，未数字化曲线。它为读出耦合提供证据，不能由此确定电阻膜扩展的参数。
+\topic{附录 B　/　文献 18}{首过阈时间为何使微型时间投影室的位置出现偏差？}{art18}\hypertarget{p18}{}
+{\small\bfseries Fang 等（2026）\quad\href{https://doi.org/10.1016/j.nima.2025.171063}{Bias correction method for position reconstruction in micro-pattern gas detectors under micro-time projection chamber mode}\par}
+{\small\color{gold}NIM A 1082，171063，期刊摘要级\par}
+一条上多个电子贡献时，首过阈往往早于平均漂移时刻。作者用时间偏移矩阵和 X、Z 误差矩阵，按幅度修正取时，并以虚拟点替代有时间相关的相邻条信号。
+\note{\textbf{装置与数据}\quad 摘要可确认使用圆柱微阻性沟槽原型。补充资料 [25] 提供同系列实物与参考径迹仪信息，未据此认定 [18] 的漂移间隙、读出节距或气体配置。}
+
+\textbf{\color{teal}摘要明确给出的机制。} 同一条接收到多个初级电子的信号，首过阈取时与该条电离簇的平均到时存在系统差别。作者按信号幅度修正时间，并用两个坐标方向的误差矩阵处理相邻条的时间相关。
+
+\textbf{\color{teal}说明偏差来源的独立推导。} 暂把每个电子视作单独就能触发，设 $N$ 个到时独立、累积分布为 $F$。最早到时的分布为
+
+
+\begin{equation}
+P(T_{\min}\le t)=1-[1-F(t)]^N.
+\end{equation}
+
+
+若两个到时均匀分布在 $[0,T]$，最早者期望为 $T/3$，而平均到时期望为 $T/2$。于是深度偏移为 $-v_dT/6$。在固定斜率的单点外推中，$x_m=x_i-(z_i-d/2)\tan\alpha$，故 $\delta x_m=-\tan\alpha\,\delta z_i$。
+
+真实整形波形的阈值由脉冲叠加决定，通常不等于最早电子到时。这个例子只能解释偏差方向，不能复现作者的修正矩阵元素、虚拟点构造与拟合权重。本篇只取得期刊摘要。
+
+\textbf{\color{teal}论文结果}　摘要报告 C-$\mu$RGroove 原型的位置偏差从约 117 $\mu$m 降至 10 $\mu$m 以下。另在 1 T 模拟中，不同角度区间偏差减小约 50\%--80\%。
+
+\textbf{\color{teal}适用范围}　实测和磁场模拟分开解读。指标是系统偏差，校正针对首过阈计时。完整 ADC 时间序列拟合未必产生同一偏差。
+\topic{附录 B　/　文献 19}{离线反卷积能否改善实验计时？}{art19}\hypertarget{p19}{}
+{\small\bfseries Chen 等（2025）\quad\href{https://doi.org/10.1016/j.nima.2025.170751}{Improving timing precision of the Multi-purpose Time Projection Chamber (MTPC) with waveform deconvolution technique}\par}
+{\small\color{gold}CSNS Back-n MTPC，期刊摘要级\par}
+把波形拟合与反卷积结合，用锂-6 中子反应放出的氚核评价取时精度，关注计时偏差及时间分辨率。
+\note{\textbf{装置与数据}\quad 中子反应测量，采用完整波形读出。补充资料 [26] 的 1519 个六边形垫为早期原型参数。现有摘要不足以核实中子测量所用版本的电极数与采样间隔。}
+
+\textbf{\color{teal}摘要确认的范围。} Back-n MTPC 把波形拟合和反卷积结合，比较发射氚核的计时精度。可公开核对的摘要没有给出足以重建全部滤波器的定义。
+
+\textbf{\color{teal}一个说明取时差异的例子。} 设 $y(t)=A h(t-t_0)+n(t)$。无噪声且上升沿单调时，固定阈值 $V_{\mathrm{th}}$ 的过阈时刻满足
+
+
+\begin{equation}
+t_{\mathrm{th}}=t_0+h^{-1}(V_{\mathrm{th}}/A).
+\end{equation}
+
+
+增益 $A$ 改变，物理到时 $t_0$ 不变，读出的 $t_{\mathrm{th}}$ 仍可移动。若已知响应，可以在时间域联合拟合 $A,t_0$。在频域，线性卷积模型 $Y=HX+N$ 给出直接反演 $Y/H=X+N/H$，这也揭示了小响应频段会放大噪声。
+
+\textbf{\color{teal}读实验时的两个量。} 对独立参考定义 $e=t_{\mathrm{rec}}-t_{\mathrm{ref}}$。平均值测相对偏差，去均值后的宽度还包含参考计时抖动。这里只解释两类指标，没有为作者指定滤波核、频带、参考精度或改善百分比。
+
+\textbf{\color{teal}论文结果}　摘要报告反卷积改善了取时精度，给出了真实核反应数据上的应用。
+
+\textbf{\color{teal}适用范围}　摘要没有提供足以核对的完整多通道矩阵定义。这里只把它作为取时改进的证据，不能推断已完成跨条自由分层反演。
+\topic{附录 B　/　文献 20}{怎样同时处理邻通道感应与时间响应？}{art20}\hypertarget{p20}{}
+{\small\bfseries MicroBooNE 合作组（2018）\quad\href{https://arxiv.org/pdf/1802.08709}{Ionization Electron Signal Processing in Single Phase LArTPCs I. Algorithm Description and Quantitative Evaluation with MicroBooNE Simulation}\par}
+{\small\color{gold}液氩 TPC，模拟，\S{}3.1--3.2、\S{}4.3\par}
+在丝号和采样时间二维空间处理响应，使用位置平均的场响应、电子学响应及软件滤波，再识别与细化有效信号区间。
+\note{\textbf{装置与数据}\quad 第 2 节。液氩漂移电子先穿过 U、V 感应丝面，再由 Y 面收集。丝距和面间距均为 3 mm。这里的二维索引是通道号和时间。}
+
+\textbf{\color{teal}原文式（3.5）至（3.6）。} 设 $S_i(t)$ 表示第 $i$ 个丝区经过的电荷信号，$R_j$ 是距离 $j$ 个丝距的平均响应，$M_i$ 为测得波形。假设沿丝号平移不变，邻丝也有感应，
+
+
+\begin{equation}
+M_i(t)=\sum_j(R_j*S_{i-j})(t)+N_i(t).
+\end{equation}
+
+
+先对时间做傅里叶变换，各条波形的卷积变成乘法，但丝号间仍相互耦合。再沿丝号变换，在理想平移不变、边界妥善处理的条件下，
+
+
+\begin{equation}
+\widetilde M(k,\omega)=\widetilde R(k,\omega)\widetilde S(k,\omega)+\widetilde N(k,\omega).
+\end{equation}
+
+
+\textbf{\color{teal}式（3.4）的滤波思想。} 在给定频率，若真实信号和噪声功率谱为 $P_S,P_N$，标准维纳权重为
+
+
+\begin{equation}
+F=\frac{|R|^2P_S}{|R|^2P_S+P_N},\qquad
+\widehat S=F\,M/R\quad (R\ne0).
+\end{equation}
+
+
+响应弱且噪声占主导的频率会受到抑制。文中讨论了标准滤波对波形的影响，实际采用受其启发的滤波和后续信号区间处理。这里写的是原理式。对一个丝距内部取平均与把邻丝响应删除是两个独立的简化。
+
+\textbf{\color{teal}论文结果}　模拟比较表明平均响应会造成局部误差，部分条件下选窗和阈值对电荷回收的影响更大。二维算法仍保留邻丝耦合。
+
+\textbf{\color{teal}适用范围}　最可迁移的是分开评价响应近似和选窗。液氩感应丝的双极性、场几何与气体电阻阳极不同，滤波参数不能照搬。
+\topic{附录 B　/　文献 21}{模拟中的电荷回收怎样接受实际数据检验？}{art21}\hypertarget{p21}{}
+{\small\bfseries MicroBooNE 合作组（2018）\quad\href{https://arxiv.org/pdf/1804.02583}{Ionization Electron Signal Processing in Single Phase LArTPCs II. Data/Simulation Comparison and Performance in MicroBooNE}\par}
+{\small\color{gold}液氩 TPC 数据与模拟，\S{}3--5\par}
+延续 20 的算法，对冷电子学响应做标定，对照波形，并比较同一段电离在不同丝平面得到的电荷。
+\note{\textbf{装置与数据}\quad 图 35。U、V 两个感应面都以同一 Y 收集面作参照。每个时间采样 0.5 微秒，合并四个采样后在三个面上匹配同一电离区域。}
+
+\textbf{\color{teal}\S{}5、图 35 的实际检验对象。} 每四个时间采样合为一个 2 $\mu$s 切片，对应约 2.2 mm 漂移距离。每个平面内先合并相邻有信号的丝，再用几何关系在三个平面之间寻找同一片电离，形成一个匹配对象。
+
+\textbf{\color{teal}按图 35 重写比较量。} 设同一对象在两个感应面和一个收集面上的重建电荷分别为 $Q_U,Q_V,Q_Y$。以收集面为参照，比较
+
+
+\begin{equation}
+r_U=(Q_U-Q_Y)/Q_Y,\qquad r_V=(Q_V-Q_Y)/Q_Y.
+\end{equation}
+
+
+原文对核心部分做高斯拟合，假定收集面给出准确电荷，估计 U、V 两个面的匹配对象电荷分辨率约为 11\% 和 14\%。这些量汇集了多根丝。
+
+\textbf{\color{teal}参照有误差会怎样？} 一阶展开得 $\operatorname{Var}(r_U)\simeq [V_{UU}+V_{YY}-2V_{UY}]/Q^2$，其中 $Q$ 为共同真电荷，$V$ 是两面重建误差的协方差。若两面同向漂移，差值甚至可能看不出来。这个检验衡量的是跨面一致性。
+
+\textbf{\color{teal}论文结果}　作者通过波形级差异与平面间电荷一致性评价电荷提取，给出对电子学响应差异的处理。
+
+\textbf{\color{teal}适用范围}　多平面交叉检查提供了无逐电子真值时的验证手段。不同平面仍可能有同向误差，不能用相互一致代替绝对标定。
+\topic{附录 B　/　文献 22}{角度本身成为待估参数时，应该如何评价？}{art22}\hypertarget{p22}{}
+{\small\bfseries Billard、Mayet、Santos（2012）\quad\href{https://arxiv.org/pdf/1202.3372}{Three-dimensional track reconstruction for directional Dark Matter detection}\par}
+{\small\color{gold}低压气体 MIMAC，模拟似然研究，摘要与方法\par}
+用完整模拟预测给定起点、方向和能量时可观察到的分时径迹特征，以似然估计三维径迹，同时研究定位、角度与头尾判别。
+\note{\textbf{装置与数据}\quad 第 2 节。低压 Micromegas，阳极等效像素间距 $424\um$，50 MHz。论文以 50 mbar 的含氟气体为例，方向估计还受到反冲径迹本身散射的限制。}
+
+\textbf{\color{teal}原文式（6）至（8）。} 待估参数为 $P=(E_r,X,Y,Z,\theta,\phi)$。观测量包括各符合切片的两个坐标与投影宽度、各时刻电荷、总时间跨度、符合片数和投影长度。对给定 $P$，用 1,000 条模拟径迹估计各观测量的均值 $\mu_k(P)$ 和标准差 $s_k(P)$。
+
+
+\begin{equation}
+L(P)=\prod_k\exp\left[-\frac{1}{2}
+\left(\frac{O_k-\mu_k(P)}{s_k(P)}\right)^2\right].
+\end{equation}
+
+
+作者用 $\rho_{ij}=\operatorname{Cov}(O_i,O_j)/(s_i s_j)$ 检查相关性。图 7 的例子包含 73 维，文中讨论了协方差求逆不稳定，图 8 展示了用 MCMC 探索似然的例子。
+
+\textbf{\color{teal}为什么要看公式本身。} 上面保留了论文式（7）的指数形式。若另行构造严格归一化的独立高斯密度，负二倍对数还会有 $2\sum_k\log s_k(P)$。当标准差随候选变化时，这项并非常数。二者不能在未核对定义时互称等价。该论文用的是分时特征，未逐点拟合每个原始 ADC 样本。
+
+\textbf{\color{teal}论文结果}　作者报告模拟角分辨率随反冲能量约为 20$^\circ$--80$^\circ$，头尾识别效率约 50\%--70\%，说明方向和正反判别的难度不同。
+
+\textbf{\color{teal}适用范围}　使用短核反冲的分时特征。与高能带电粒子的直线 $\mu$TPC 体系差别很大，值得借鉴的是对角度和判别效率单独评分。
+\topic{附录 B　/　文献 23}{未知真实脉冲时可以从残差恢复什么？}{art23}\hypertarget{p23}{}
+{\small\bfseries Delmastro（2008）\quad\href{https://arxiv.org/pdf/0812.3486}{Quality factor analysis and optimization of digital filtering signal reconstruction for liquid ionization calorimeters}\par}
+{\small\color{gold}液体电离量能器，\S{}4、\S{}6.5 式 53\par}
+分析数字滤波中模板偏差与伪残差的关系。以平坦参考向量为起点，用事件平均伪残差估计真实脉冲。
+\note{\textbf{装置与数据}\quad 液体电离量能器的数字滤波。单通道多时刻采样形成向量，目标参数是脉冲幅度。这里仅使用误差投影关系，不引用其器件材料常数作为气体输入。}
+
+\textbf{\color{teal}原文式（10）至（14）。} 真实采样为 $s=Ah+n$，$A$ 在此篇表示标量幅度，$h$ 是真实单位脉冲，$g$ 是参考脉冲。滤波权重 $a$ 对参考脉冲归一，即 $a^Tg=1$。令 $r=h-g$，则
+
+
+\begin{equation}
+\widehat A=a^Ts=A(1+\epsilon)+a^Tn,\qquad \epsilon=a^Tr.
+\end{equation}
+
+
+因此在噪声均值为零且权重固定时，相对偏差为 $\epsilon$，绝对偏差为 $A\epsilon$。即使模板残差的范数很大，只要与权重正交，幅度仍无偏。相反，残差很小也可能沿高权重方向被放大。
+
+\textbf{\color{teal}\S{}6.5 式（53）。} 从平坦模板 $u$ 出发，用作者定义的平均伪残差 $\Psi_u$ 重构波形，
+
+
+\begin{equation}
+u+\Psi_u=\frac{h}{1+\epsilon_u}.
+\end{equation}
+
+
+右边含有未知比例因子。要把单位脉冲恢复到绝对电荷标度，需要额外的幅度参照。这一式没有给出到时偏移、角度效应或多层电荷混合的表达式。
+
+\textbf{\color{teal}论文结果}　式 53 给出的向量与真实脉冲成比例，仍有一个未知归一化系数。数据可约束形状，却未必能给出绝对幅度。
+
+\textbf{\color{teal}适用范围}　这是幅度与形状分离的数学例子。式 53 没有讨论斜入射、漂移时间或分层电荷混合。
+\topic{附录 B　/　文献 24}{当波形随物理参数变化时，固定模板会损失什么？}{art24}\hypertarget{p24}{}
+{\small\bfseries Fowler 等（2016）\quad\href{https://arxiv.org/pdf/1611.07856}{When “Optimal Filtering” Isn’t}\par}
+{\small\color{gold}微量热器，摘要、式 8--9、图 2\par}
+作者把不同能量的平均脉冲看成波形空间中的一条曲线，在参考能量附近利用脉冲随能量变化的切向量改进估计，并给出 X 射线谱线案例。
+\note{\textbf{装置与数据}\quad X 射线微量热器。能量决定平均热脉冲的形状与幅度。其切向方法可为多通道响应的低维展开提供数学参照，实验谱线宽度不能用作位置分辨率。}
+
+\textbf{\color{teal}原文式（1）至（2）、（8）至（9）。} 设平均脉冲曲线为 $v(E)$，噪声协方差为 $R$。固定形状滤波使用参考向量 $v$。切向方法保留局部导数，
+
+
+\begin{equation}
+v(E)\simeq v(E_0)+(E-E_0)v'(E_0).
+\end{equation}
+
+
+令 $M_t$ 的第一列为 $v'(E_0)$，其余列为要一同估计的干扰方向。若 $R$ 正定且矩阵满列秩，
+
+
+\begin{equation}
+\widehat p=(M_t^TR^{-1}M_t)^{-1}M_t^TR^{-1}[d-v(E_0)],
+\end{equation}
+
+
+
+\begin{equation}
+\widehat E=E_0+\widehat p_1,\qquad
+(\delta E)^2=[(M_t^TR^{-1}M_t)^{-1}]_{11}.
+\end{equation}
+
+
+\textbf{\color{teal}读实验结果。} 在约 8 keV 的铜 K$\alpha$ 线，作者报告能量分辨率从 4.9 eV 改善到 4.2 eV。上式给的是局部 RMS 的平方，实际谱线报告的宽度要按论文的谱线拟合口径理解。
+
+\textbf{\color{teal}迁移条件。} 若把能量换成位置，必须同时保留幅度、可能的时间平移和基线。若位置导数与幅度方向成比例，微小位移就可以完全由幅度变化模拟，此时局部无法独立估计位置。此判断由矩阵列相关性推出。
+
+\textbf{\color{teal}论文结果}　脉冲变化方向和参考脉冲本身可以不同。局部切向方法提供了用少数方向表达连续形变的实例。
+
+\textbf{\color{teal}适用范围}　原论文的自变量是能量。换成位置或角度属于方法迁移，还要确定位置变化能否与幅度、共同延迟区分。
+\topic{附录 C}{分层电荷误差的传播}{two}
+\textbf{\color{teal}以下是串联 11、12、16、23、24 的推导。} 设 $A_0$ 是标定的波形矩阵，每列是一个深度层单位电荷的采样波形。真实响应为 $A_c$，下标 $c$ 表示位置等条件。$q$ 是层电荷，噪声 $\epsilon$ 条件均值为零，协方差为 $V_c$。固定窗口、固定线性估计器下，
+
+
+\begin{equation}
+y=A_cq+\epsilon,\qquad \widehat q=M_0y,\qquad B(c)=M_0A_c-I.
+\end{equation}
+
+
+
+\begin{equation}
+E[\widehat q-q\mid q,c]=B(c)q,\qquad
+\operatorname{Cov}(\widehat q\mid q,c)=M_0 V_c M_0^T.
+\end{equation}
+
+
+第一式对应 23 的幅度投影误差，第二式对应 16 的误差传播。若参考模型满列秩且采用无约束的左逆，$M_0A_0=I$，因此 $B=M_0(A_c-A_0)$。
+
+\textbf{\color{teal}两层、两个时间采样的手算例子。} 取参考响应、反演和位置变化后的真实响应为
+
+
+\begin{equation}
+A_0=\begin{pmatrix}1&0.8\\0.8&1\end{pmatrix},\qquad
+M_0=\frac{1}{0.36}\begin{pmatrix}1&-0.8\\-0.8&1\end{pmatrix},\qquad
+A_c=\begin{pmatrix}0.98&0.8\\0.82&1\end{pmatrix}.
+\end{equation}
+
+
+设只有第一层有 100 个单位的电荷。观测值由参考的 $(100,80)$ 变为 $(98,82)$。两采样之和仍为 180，但反演结果为
+
+
+\begin{equation}
+\widehat q=\frac{1}{0.36}
+\begin{pmatrix}98-0.8\times82\\82-0.8\times98\end{pmatrix}
+=\begin{pmatrix}90\\10\end{pmatrix}.
+\end{equation}
+
+
+\textbf{\color{teal}为什么只改变两个采样单位，就能错分十个电荷单位？} 参考矩阵在共同方向 $(1,1)$ 的增益为 1.8，在差分方向 $(1,-1)$ 的增益只有 0.2。反演会把差分方向放大五倍。这里总量完全无偏，层间分配却偏了 10\%。这是为了说明数学机制而构造的数字，不能据此估计任何探测器的实际串扰。
+\topic{附录 D}{角度可辨识性的局部条件}{proj}
+固定位置时，上一篇算例只允许电荷变化。未知角度时，某些波形差异既能由角度改变产生，也能由层电荷重新分配产生。为说明 12 与 24 的关系，设模型均值 $\mu=A(g)q$，以 $g=(x_m,\alpha)$ 表示中点与投影角。对一个给定候选作局部展开，
+
+
+\begin{equation}
+\delta\mu\simeq A\,\delta q+(\partial_{x_m}A)q\,\delta x_m+
+(\partial_\alpha A)q\,\delta\alpha.
+\end{equation}
+
+
+设 $L^TL=W$，用 $L$ 白化。将可由电荷和位置吸收的方向收进矩阵 $C$，角度方向单独记为 $d$。
+
+
+\begin{equation}
+C=L[A,\ (\partial_{x_m}A)q],\qquad d=L(\partial_\alpha A)q,\qquad
+d_\perp=(I-CC^+)d.
+\end{equation}
+
+
+$C^+$ 是 Moore--Penrose 伪逆。若 $d_\perp=0$，角度在一阶上可以由其余参数完全模拟。若 $d_\perp\ne0$，给定小的系统性波形偏离 $\delta y$，将局部加权残差对剩余角度参数求极小得到
+
+
+\begin{equation}
+\delta\alpha\simeq\frac{d_\perp^TL\,\delta y}{d_\perp^Td_\perp}.
+\end{equation}
+
+
+\textbf{\color{teal}怎样读这条式子。} 与剩余角度方向正交的偏离即使很大，也未必产生一阶角偏差。反之，若剩余角度方向很弱，同样的投影误差可能被放大。角度导数若按弧度定义，结果也是弧度。该推导要求观测条集合和权重固定、模型局部可微且处于无约束解的邻域。跨窗、离散跳点、非负边界和远离局部极小值的事件不能直接套用。
+
+\textbf{\color{teal}现有文献能支持的结论。} 01--06 给出空间与时间响应的物理机制。11 提供局域全波形拟合的实验证据。12 提供多个自由电荷点的公开构想。16 说明反演后的相关误差有实际用途。23--24 说明估计误差取决于波形在敏感方向上的投影。这几项证据仍未给出同一装置、同一验证样本下，多层自由电荷与未知角度联合拟合相对逐条取时的净改善。
+\topic{来源及定位}{参考文献及补充装置资料}{references}
+\small 题名链接到所引版本。年份采用预印本首发年、所引报告年或期刊卷期年。[25]、[26] 仅用于装置补充。
+\par\hangindent=9mm\noindent [01] Dixit 等. \href{https://arxiv.org/pdf/physics/0307152}{Position Sensing from Charge Dispersion in Micro-Pattern Gas Detectors with a Resistive Anode}. 2003, arXiv:0307152.
+\par\hangindent=9mm\noindent [02] Dixit、Rankin. \href{https://arxiv.org/pdf/physics/0605121}{Simulating the Charge Dispersion Phenomena in Micro Pattern Gas Detectors with a Resistive Anode}. 2006, arXiv:0605121.
+\par\hangindent=9mm\noindent [03] Riegler. \href{https://arxiv.org/pdf/1602.07949}{Electric fields, weighting fields, signals and charge diffusion in detectors including resistive materials}. 2016, arXiv:1602.07949.
+\par\hangindent=9mm\noindent [04] Janssens 等. \href{https://arxiv.org/pdf/2304.01883}{Studying signals in particle detectors with resistive elements such as the 2D resistive strip bulk MicroMegas}. 2023, arXiv:2304.01883.
+\par\hangindent=9mm\noindent [05] Janssens 等. \href{https://arxiv.org/abs/2512.19120}{Design, simulation and performance of the resistive-anode PICOSEC Micromegas detector}. 2025, arXiv:2512.19120.
+\par\hangindent=9mm\noindent [06] Ghrear 等. \href{https://arxiv.org/abs/2410.00048}{A Comparison of Micromegas with x/y Strip Charge Readouts for Directional Recoil Detection}. 2024, arXiv:2410.00048.
+\par\hangindent=9mm\noindent [07] Zerguerras 等. \href{https://arxiv.org/pdf/0901.2882}{Single electron response and energy resolution of a Micromegas detector}. 2009, arXiv:0901.2882.
+\par\hangindent=9mm\noindent [08] Karlen 等. \href{https://arxiv.org/pdf/physics/0509051}{TPC Performance in Magnetic Fields with GEM and Pad Readout}. 2005, arXiv:0509051.
+\par\hangindent=9mm\noindent [09] Attié 等. \href{https://arxiv.org/pdf/2106.12634}{Characterization of resistive Micromegas detectors for the upgrade of the T2K Near Detector Time Projection Chambers}. 2021, arXiv:2106.12634.
+\par\hangindent=9mm\noindent [10] Attié 等. \href{https://arxiv.org/pdf/2212.06541}{Analysis of test beam data taken with a prototype of TPC with resistive Micromegas for the T2K Near Detector upgrade}. 2022, arXiv:2212.06541.
+\par\hangindent=9mm\noindent [11] Attié 等. \href{https://arxiv.org/pdf/2303.04481}{Characterization of Charge Spreading and Gain of Encapsulated Resistive Micromegas Detectors for the Upgrade of the T2K Near Detector Time Projection Chambers}. 2023, arXiv:2303.04481.
+\par\hangindent=9mm\noindent [12] Levorato. \href{https://indico.cern.ch/event/1431318/attachments/2900312/5085901/Stefano_Levorato_CERN-T2K-Seminar-19072024_v6.pdf#page=83}{Technical challenges for the new T2K High Angle TPCs}. 2024, CERN Seminar, p. 83.
+\par\hangindent=9mm\noindent [13] Aivazelis 等. \href{https://arxiv.org/pdf/2511.18650}{Performance of the High-Angle Time Projection Chambers in the Upgraded T2K Off-Axis Near Detector}. 2025, arXiv:2511.18650.
+\clearpage\subt{参考文献（续）}
+\par\hangindent=9mm\noindent [14] Iakovidis. \href{https://arxiv.org/pdf/1310.0734}{The Micromegas Project for the ATLAS Upgrade}. 2013, arXiv:1310.0734.
+\par\hangindent=9mm\noindent [15] Alexeev 等. \href{https://arxiv.org/pdf/1908.06253}{Triple GEM performance in magnetic field}. 2019, arXiv:1908.06253.
+\par\hangindent=9mm\noindent [16] Azmoun 等. \href{https://arxiv.org/pdf/1510.01747}{A Study of a Mini-drift GEM Tracking Detector}. 2015, arXiv:1510.01747.
+\par\hangindent=9mm\noindent [17] Herrmann. \href{https://edoc.ub.uni-muenchen.de/25055/1/Herrmann_Maximilian_G.pdf#page=98}{Series calibration of segmented and multi-layered micromegas modules for ATLAS}. 2019, LMU, 10.5282/edoc.25055.
+\par\hangindent=9mm\noindent [18] Fang 等. \href{https://doi.org/10.1016/j.nima.2025.171063}{Bias correction method for position reconstruction in micro-pattern gas detectors under micro-time projection chamber mode}. 2026, DOI 10.1016/j.nima.2025.171063.
+\par\hangindent=9mm\noindent [19] Chen 等. \href{https://doi.org/10.1016/j.nima.2025.170751}{Improving timing precision of the Multi-purpose Time Projection Chamber (MTPC) with waveform deconvolution technique}. 2025, DOI 10.1016/j.nima.2025.170751.
+\par\hangindent=9mm\noindent [20] MicroBooNE 合作组. \href{https://arxiv.org/pdf/1802.08709}{Ionization Electron Signal Processing in Single Phase LArTPCs I. Algorithm Description and Quantitative Evaluation with MicroBooNE Simulation}. 2018, arXiv:1802.08709.
+\par\hangindent=9mm\noindent [21] MicroBooNE 合作组. \href{https://arxiv.org/pdf/1804.02583}{Ionization Electron Signal Processing in Single Phase LArTPCs II. Data/Simulation Comparison and Performance in MicroBooNE}. 2018, arXiv:1804.02583.
+\par\hangindent=9mm\noindent [22] Billard、Mayet、Santos. \href{https://arxiv.org/pdf/1202.3372}{Three-dimensional track reconstruction for directional Dark Matter detection}. 2012, arXiv:1202.3372.
+\par\hangindent=9mm\noindent [23] Delmastro. \href{https://arxiv.org/pdf/0812.3486}{Quality factor analysis and optimization of digital filtering signal reconstruction for liquid ionization calorimeters}. 2008, arXiv:0812.3486.
+\par\hangindent=9mm\noindent [24] Fowler 等. \href{https://arxiv.org/pdf/1611.07856}{When “Optimal Filtering” Isn’t}. 2016, arXiv:1611.07856.
+
+\par\hangindent=9mm [25] S. He 等. \href{https://www.sciencedirect.com/science/article/pii/S0168900225009489}{A cylindrical micro-Resistive Groove prototype for the inner tracker at the Super Tau-Charm Facility}. NIM A, Fig. 14 与结论。
+\par\hangindent=9mm [26] Y. Li 等. \href{https://www.sciencedirect.com/science/article/abs/pii/S0168900223010458}{Performance study of the Multi-purpose Time Projection Chamber (MTPC) using a four-component alpha source}. NIM A 1060 (2024), 169045，摘要。
+\end{document}

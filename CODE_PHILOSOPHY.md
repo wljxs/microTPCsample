@@ -6,7 +6,7 @@
 
 从要回答的研究问题出发。先找已有输入、模型、数值结果和图，确定这一步缺什么。一个入口可以直接读上一步的产物。读者从入口往下看，应当能知道输入来自哪里、经过哪几步计算、输出由谁使用。
 
-单电子分析里，训练产出标定和协方差，验证读固定模型并保存逐事例重建，对照汇总按事例号配对，画图读取结果文件。新图如果已经能用现有结果回答，就直接复用已有结果。比如按发射格看全库 GLS 的偏差，只需把已有的 `Q-ne` 归到各格。做本格分析时，准备阶段一次拆好整套样本，每格用自己的输入调用同一分析入口。最后再比较全库和本格结果。 [单电子数据流](analysis_simulation/macro/microtpc/charge/singleelectron/README.md#样本准备与分析的接点)
+单电子分析里，训练产出标定和协方差，验证读固定模型并保存逐事例重建，对照汇总按事例号配对，画图读取结果文件。新图如果已经能用现有结果回答，就直接复用已有结果。比如按发射格看全库 GLS 的偏差，只需把已有的 `Q-ne` 归到各格。做本格分析时，准备阶段一次拆好整套样本，每格用自己的输入调用同一分析入口。最后再比较全库和本格结果。 [单电子数据流](analysis/sim/macro/microtpc/charge/singleelectron/README.md#样本准备与分析的接点)
 
 其它研究按自己的输入和产物确定阶段。能在当前入口几行写清楚的工作就留在那里。新的物理假设或求解方法有独立的研究目的时，可以单独设入口，让已有结论和新结果都能复算。拟合、参数估计和会进入结论的统计放在分析阶段。按已有结果取值、分箱、排版和标数字属于画图阶段。
 
@@ -19,13 +19,13 @@
 | 多个入口确实计算同一个量 | 核对算法、输入输出、单位和适用条件后，共用实现 |
 | 一步有独立输入和产物，值得单独跑或验证 | 用独立入口，保存后续真正要读取的数据 |
 
-不同研究可以保留少量相似的循环。比如观测波形协方差和真值残差协方差都需要中心化，两者的输入数据各有定义，应该在各自的计算处看得出来。共享白化时，调用方仍应明确选用哪种协方差、扣哪个偏置以及重建哪种电荷。 [公共白化](analysis_simulation/pubilc/MatrixUtils.h)
+不同研究可以保留少量相似的循环。比如观测波形协方差和真值残差协方差都需要中心化，两者的输入数据各有定义，应该在各自的计算处看得出来。共享白化时，调用方仍应明确选用哪种协方差、扣哪个偏置以及重建哪种电荷。 [公共白化](analysis/sim/pubilc/MatrixUtils.h)
 
 ## C++/ROOT 实例
 
 - 每条语句单独一行，`for` 循环头除外；函数名和首个参数放在声明首行，长参数列表在逗号后换行；短公式尽量写完整。
-- 直接读取树时，`SetBranchAddress` 和 `GetEntry` 足够就用它们。上游已经明确分支、单位和维度时，在入口说明这些前提，然后按约定读树。失败检查放在会影响当前步骤的位置。 [波形预处理 mean.C](simulation/analysis/mean.C)
+- 直接读取树时，`SetBranchAddress` 和 `GetEntry` 足够就用它们。上游已经明确分支、单位和维度时，在入口说明这些前提，然后按约定读树。失败检查放在会影响当前步骤的位置。 [原始分片均值读取 TierRawMean_AIinit.C](analysis/common/TierRawMean_AIinit.C)
 - 数据形状跟物理含义对应。逐条波形保留条和时间两个维度，五层响应可以用采样点×层的矩阵。公式里的 `A`、`M`、`Vwave` 放在计算附近定义，说明行列、来源和单位。
-- `analysis/` 的矩阵计算沿用 `TMatrixD`、`TVectorD`、ROOT 分解求解器和几何类型。已有矩阵视图、`Norm2Sqr()`、`Rank1Update` 和对角视图可以直接使用。注释点明视图、复制和原地修改。用 `SetSub` 写块时说明块尺寸、起点和写入范围。赋值前核对矩阵尺寸，分解和求解后核对状态。 [径迹分析](analysis/src/simualtion/garfield/garfield_track_analysis.C) · [独立读出实例](analysis/src/simualtion/garfield/garfield_track_analysis_single.C)
-- 固定权重 GLS 的宏把标定读入和 `M` 的构建放在事例循环之前，循环里可直接看到 `Q = M(y-b)`。改动研究方法时，在入口附近保留可核查的数学步骤。 [单电子固定权重 GLS](analysis_simulation/macro/microtpc/charge/singleelectron/data/total/gls/garfield_total_charge_gls_AIinit.C)
-- 简单直方图可以直接定义 `TH2D` 等对象。保存画布前明确图形、pad 和 ROOT 目录的生命周期。 [区域 GLS 画图](analysis_simulation/macro/microtpc/charge/singleelectron/plot/regional/gls/garfield_grid_gls_plot_AIinit.C)
+- `analysis/` 的矩阵计算沿用 `TMatrixD`、`TVectorD`、ROOT 分解求解器和几何类型。已有矩阵视图、`Norm2Sqr()`、`Rank1Update` 和对角视图可以直接使用。注释点明视图、复制和原地修改。用 `SetSub` 写块时说明块尺寸、起点和写入范围。赋值前核对矩阵尺寸，分解和求解后核对状态。 [径迹分析](analysis/sim/macro/microtpc/track/track_analysis.C) · [DLC560 预整形径迹分析](analysis/sim/macro/microtpc/track/garfield_track_analysis_dlc560_AIinit.C)
+- 固定权重 GLS 的宏把标定读入和 `M` 的构建放在事例循环之前，循环里可直接看到 `Q = M(y-b)`。改动研究方法时，在入口附近保留可核查的数学步骤。 [单电子固定权重 GLS](analysis/sim/macro/microtpc/charge/singleelectron/data/total/gls/garfield_total_charge_gls_AIinit.C)
+- 简单直方图可以直接定义 `TH2D` 等对象。保存画布前明确图形、pad 和 ROOT 目录的生命周期。 [区域 GLS 画图](analysis/sim/macro/microtpc/charge/singleelectron/plot/regional/gls/garfield_grid_gls_plot_AIinit.C)

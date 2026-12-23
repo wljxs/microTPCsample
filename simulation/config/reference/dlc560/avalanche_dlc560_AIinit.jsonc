@@ -1,0 +1,10 @@
+{
+    "EVENTS": 100,
+    "MAX_PARALLEL": 16,
+    "START_RUN_ID": 0,
+    "END_RUN_ID": 1000,
+    "DETECTOR_DIR": "microTPC5mmsmall_dlc",
+    "GAS_FILE": "ar_45_cf4_40_co2_15100-100000.gas",
+    "FIELD_FILE": "dlc560.txt",
+    "OUTPUT_DIR": "result/avalanche/random_seed"
+}

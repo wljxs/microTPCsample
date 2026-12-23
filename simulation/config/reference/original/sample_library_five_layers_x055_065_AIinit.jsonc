@@ -1,0 +1,27 @@
+// 追加批次：每层10000次尝试，与原批次合并至每层20000；本文件只生成新增部分。
+{
+    "outputDir": "result2/layered/sampled/x055_065/extension/additional",
+    "totalTime": 700.0,
+    "libraryFile": "result2/fixed_plane/avalanche_library/samplelibrary_avalanche.root",
+    "injection": {
+        "xMinMm": 0.55,
+        "xMaxMm": 0.65,
+        "yMinMm": 0.4,
+        "yMaxMm": 0.8
+    },
+    "simulation": {
+        "nEvents": 10000,
+        "seed": 19118000,
+        "detectorDir": "microTPC5mmsmall_dlc",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "dlc560.txt",
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "n": 1,
+        "tau": 50.0,
+        "sampleInterval": 25.0
+    }
+}

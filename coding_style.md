@@ -1,0 +1,16 @@
+## 命名与编码细则
+- **文件命名**：全小写 + 下划线（`lowercase_with_underscores`），严禁空格和中文。
+- **代码注释**：优先使用**中文**，聚焦物理含义、公式假设与边界条件。
+- **默认单位**：全项目默认 `mm`（长度）、`ns`（时间）、`deg`（角度）、`fC`（电荷）。变量名与 JSON 参数键均**不带单位后缀**；仅偏离默认单位时显式标注（如 `theta_rad`、`amp_adc`）。
+- **类型、常量与运行时配置**：
+  - 类 / 结构体 / 枚举用大驼峰：`StripHit`、`TrackReco`、`RecoMode::kGls`。
+  - 命名空间全小写：`reco::`。
+  - 编译期常量加 `k` 前缀：`kMaxStrips`；从 JSON 读入的运行时配置字段**不加 `k`**（`cfg.tau_shape`），并与 JSON 键名保持 1 对 1 一致。
+- **函数与 Getter**：统一 `snake_case`（`fit_t0()`、`calc_cog()`）；类成员 getter 直接去掉末尾下划线（`hit.x_rec()`）。
+- **标量变量与类成员**：物理直觉短命名 `snake_case`（`q_strip`、`t0`、`x_rec`、`dx_res`、`v_drift`）；类成员变量加末尾单下划线（`q_strip_`、`t0_`、`mat_cov_`）。
+- **容器与 TTree 分支**：一维向量加 `vec_`（`vec_q`），二维波形与矩阵加 `mat_`（`mat_wf`、`mat_cov`、`mat_response`）。新建 `TTree` 的分支名与 C++ 变量名保持**完全一致**。
+- **固定后缀词表**（不混用同义词）：
+  - 数据处理阶段：`_raw`（原始）→ `_cal`（刻度后）→ `_corr`（畸变修正后）。
+  - 物理身份与误差：`_truth`（真值）、`_rec`（重建）、`_res`（残差 `rec - truth`）、`_err`（拟合误差）、`_sigma`（高斯宽度/分辨率）。
+- **循环下标与布尔变量**：单层简单循环可用 `i`；多层/二维循环**必须使用语义下标**（`i_strip`、`i_t`、`i_evt`）防止行列写反。布尔变量统一用 `is_`、`has_` 或 `use_` 开头（`is_valid`、`use_gls`）。
+- **ROOT 对象**：统一短前缀：`h_`（TH1）、`h2_`（TH2）、`p_`（TProfile）、`g_`（TGraph）、`f_`（TF1）、`t_`（TTree）、`c_`（TCanvas）。代码变量名与内部 Key 字符串（`GetName()`）保持一致；扫描或分箱对象直接拼物理参数（`h_res_x_20deg`、`h_q_y2mm`）。

@@ -1,5 +1,8 @@
 # ROOT data and generated analysis output
 *.root
+/data/
+/result/
+analysis/statistics/result/
 simulation/result/
 simulation/analysis/__pycache__/
 simulation/analysis/*_C.d
@@ -35,12 +38,20 @@ analysis_t*/result/
 simulation/result2/
 simulation_*/result/
 
-# Temporary, partial, lock, log, and COMSOL mesh files
+# Temporary, partial, lock, log, and COMSOL mesh/gas files
 *.root.partial
 *.partial
 *.lock
 *.log
 *.mphtxt
+*.gas
+
+# Large archived literature PDFs and source archives
+archive/old/analysis_simulation_record/literature/**/*.pdf
+archive/old/analysis_simulation_record/literature/**/*.zip
+archive/old/analysis_simulation_record/literature/*.pdf
+archive/old/analysis_simulation_record/literature/*.zip
+
 
 # Additional local COMSOL mesh/field data directories
 comsolunit2/

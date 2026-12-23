@@ -1,0 +1,25 @@
+{
+    // X、Y投影都为20 degree；对应三维theta=atan(sqrt(2)*tan(20 degree))。
+    "outputDir": "result/apv25_xy_inclined",
+    "totalTime": 700.0,
+    "simulation": {
+        "runid": 2,
+        "nEvents": 10000,
+        "detectorDir": "microTPC5mmone",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "field.txt",
+        "theta": 27.2363134752,
+        "phi": 45.0,
+        "seed": 42,
+        "mode": "uniform",
+        "deltaElectron": false,
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "n": 1,
+        "tau": 50.0,
+        "sampleInterval": 25.0
+    }
+}

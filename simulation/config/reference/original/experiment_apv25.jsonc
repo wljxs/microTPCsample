@@ -1,0 +1,44 @@
+{
+    // 实验 APV25 响应矩阵输出目录。
+    "outputDir": "result/experiment_apv25",
+
+    // 模板波形总时间，单位 ns。
+    "totalTime": 700.0,
+
+    "simulation": {
+        // 每层模板的统计量及随机数种子。
+        "nEvents": 10000,
+        "seed": 42,
+
+        // 探测器、气体和电场；相对路径以 模拟模块根目录 为基准。
+        "detectorDir": "microTPC5mmone",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "field.txt",
+
+        // 模板波形内部计算步长，单位 ns；不直接决定实验层数。
+        "sampleInterval": 5.0,
+
+        // simulation 配置中的长度使用 cm。
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+
+    "electronics": {
+        // 实验电子学采样间隔，单位 ns；与 Garfield 漂移速度共同决定层厚。
+        "sampleInterval": 25.0,
+
+        // peak5_14/mixed_shaper_fit 的最佳混合成形函数。
+        "shapers": [
+            {
+                "n": 1,
+                "tau": 64.9575835591,
+                "weight": 0.456068652987
+            },
+            {
+                "n": 2,
+                "tau": 10.6229493583,
+                "weight": 0.543931347013
+            }
+        ]
+    }
+}

@@ -1,0 +1,25 @@
+{
+    // 漂移极 -250 V；X 投影 0 degree、Y 投影 20 degree。
+    "outputDir": "result/apv25_field250_y20_x0",
+    "totalTime": 700.0,
+    "simulation": {
+        "runid": 4,
+        "nEvents": 10000,
+        "detectorDir": "microTPC5mmone",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "field250.txt",
+        "theta": 20.0,
+        "phi": 90.0,
+        "seed": 42,
+        "mode": "uniform",
+        "deltaElectron": false,
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "n": 1,
+        "tau": 50.0,
+        "sampleInterval": 25.0
+    }
+}

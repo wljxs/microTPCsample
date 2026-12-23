@@ -1,0 +1,133 @@
+﻿旧编号,来源,原始题名或线索,原始定位链接（未统一核验）,处理,综述编号,处理依据或核查范围
+U000,C1/AU1,Primary track recovery in high-definition gas time projection chambers,https://arxiv.org/pdf/2106.15829v4#page=15,沿用,[25],从扩散径迹恢复初级方向。选读，定位见逐篇解读
+U001,C1/F1,Exploring the limiting timing resolution for large volume CZT detectors with waveform analysis,https://pmc.ncbi.nlm.nih.gov/articles/PMC5333786/,增补,[53],相互作用位置与定时模板。摘要与旧记录
+U002,C1/F2,Nuisance hardened data compression for fast likelihood-free inference,https://arxiv.org/pdf/1903.01473v1#page=4,增补,[38],从得分中投影掉干扰参数。选读，定位见逐篇解读
+U003,C1/INV01 | G1/G23,Characterization of resistive Micromegas detectors for the upgrade of the T2K Near Detector Time Projection Chambers,https://arxiv.org/pdf/2106.12634 | https://arxiv.org/html/2106.12634v1,沿用,[09],束流中的局域 RC。选读，定位见逐篇解读
+U004,C1/INV02 | G2/P29,Characterization of Charge Spreading and Gain of Encapsulated Resistive Micromegas Detectors for the Upgrade of the T2K Near Detector Time Projection Chambers,https://arxiv.org/pdf/2303.04481 | https://arxiv.org/html/2303.04481v1,沿用,[11],多垫全波形联合标定。选读，定位见逐篇解读
+U005,C1/INV03 | G1/G08,Ionization Electron Signal Processing in Single Phase LArTPCs I. Algorithm Description and Quantitative Evaluation with MicroBooNE Simulation,https://arxiv.org/pdf/1802.08709 | https://arxiv.org/html/1802.08709v3,沿用,[20],通道与时间二维反卷积。选读，定位见逐篇解读
+U006,C1/L2,Analysis of test beam data taken with a prototype of TPC with resistive Micromegas for the T2K Near Detector upgrade,https://arxiv.org/pdf/2212.06541v2#page=26,沿用,[10],多方向的垫响应标定。选读，定位见逐篇解读
+U007,C1/L3,Bias correction method for position reconstruction in micro-pattern gas detectors under micro-time projection chamber mode,https://www.sciencedirect.com/science/article/abs/pii/S0168900225008654,沿用,[18],同条多电子与首过阈偏差。期刊摘要
+U008,C1/L4,TPC Performance in Magnetic Fields with GEM and Pad Readout,https://arxiv.org/pdf/physics/0509051v1#page=22,沿用,[08],有限垫上的径迹似然。选读，定位见逐篇解读
+U009,C1/D1,Quality factor analysis and optimization of digital filtering signal reconstruction for liquid ionization calorimeters,https://arxiv.org/pdf/0812.3486v1#page=5,沿用,[23],由残差估计脉冲形变。选读，定位见逐篇解读
+U010,C1/D2,When “Optimal Filtering” Isn’t,https://arxiv.org/pdf/1611.07856v1#page=3,沿用,[24],从固定模板到切向滤波。选读，定位见逐篇解读
+U011,C1/SIG01 | G1/G01,"Electric fields, weighting fields, signals and charge diffusion in detectors including resistive materials",https://arxiv.org/pdf/1602.07949 | https://arxiv.org/abs/1602.07949,沿用,[03],电阻膜近似的适用范围。选读，定位见逐篇解读
+U012,C1/SIG02 | G2/P01 | GM/1,Position Sensing from Charge Dispersion in Micro-Pattern Gas Detectors with a Resistive Anode,https://arxiv.org/pdf/physics/0307152 | https://doi.org/10.1016/j.nima.2003.09.051,沿用,[01],电阻阳极上的三条脉冲。选读，定位见逐篇解读
+U013,C1/SIG04,"Design, simulation and performance of the resistive-anode PICOSEC Micromegas detector",https://arxiv.org/html/2512.19120v1,沿用,[05],纳秒早峰与电阻层。选读，定位见逐篇解读
+U014,C1/T1,A Study of a Mini-drift GEM Tracking Detector,https://arxiv.org/pdf/1510.01747,沿用,[16],从整形信号恢复沉积图。选读，定位见逐篇解读
+U015,C1/T2,Micromegas Detectors for the Muon Spectrometer Upgrade of the ATLAS Experiment,https://cds.cern.ch/record/2030060/files/ATL-MUON-PROC-2015-007.pdf,增补,[54],大面积模块与角度适用范围。报告摘要及旧记录
+U016,C1/T3,Series calibration of segmented and multi-layered micromegas modules for ATLAS,https://edoc.ub.uni-muenchen.de/25055/1/Herrmann_Maximilian_G.pdf,沿用,[17],电容耦合与残差宽尾。选读，定位见逐篇解读
+U017,C2/C1,Coupled regularized sample covariance matrix estimator for multiple classes,https://arxiv.org/pdf/2011.04315v2#page=2,增补,[40],跨类汇集与球形收缩。选读，定位见逐篇解读
+U018,C2/C2,Linear pooling of sample covariance matrices,https://arxiv.org/pdf/2008.05854v3#page=2,增补,[39],不同条件之间如何借用协方差。选读，定位见逐篇解读
+U019,C2/C3,Robust Shrinkage Estimation of High-dimensional Covariance Matrices,https://arxiv.org/pdf/1009.5331v1#page=2,沿用,[29],高维稳健协方差估计。选读，定位见逐篇解读
+U020,C2/C4,On the assumption of Gaussianity for cosmological two-point statistics and parameter dependent covariance matrices,https://arxiv.org/pdf/1204.4724v3#page=2,增补,[49],协方差随参数改变的风险。选读，定位见逐篇解读
+U021,C2/I1,Revisiting the Misspecified Cramér-Rao Bound,https://arxiv.org/pdf/2605.20739v1#page=9,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U022,C2/I2,Misspecified Cramér-Rao Bound of RIS-aided Localization under Geometry Mismatch,https://arxiv.org/pdf/2211.06990v2#page=2,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U023,C2/I3,Performance Bounds for Parameter Estimation under Misspecified Models: Fundamental findings and applications,https://arxiv.org/pdf/1709.08210#page=17,增补,[37],模型失配与伪真参数。选读，定位见逐篇解读
+U024,C2/R1,The Practice of Pulse Processing,https://pmc.ncbi.nlm.nih.gov/articles/PMC10956499/,增补,[35],到达相位与幅度偏差。选读，定位见逐篇解读
+U025,C2/R2,An improved muon track reconstruction for IceCube,https://arxiv.org/pdf/1908.07961,增补,[48],离散能损与方向重建。选读，定位见逐篇解读
+U026,C2/R3,A new method of reconstructing images of gamma-ray telescopes applied to the LST-1 of CTAO,https://arxiv.org/pdf/2410.16042v1#page=4,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U027,C2/T81,Three-dimensional track reconstruction for directional Dark Matter detection,https://arxiv.org/pdf/1202.3372v2#page=13,沿用,[22],反冲方向似然。选读，定位见逐篇解读
+U028,C2/T82,Reconstructing the arrival direction of neutrinos in deep in-ice radio detectors,https://link.springer.com/article/10.1140/epjc/s10052-023-11604-w,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U029,C2/T83,NuRadioReco: a reconstruction framework for radio neutrino detectors,https://link.springer.com/article/10.1140/epjc/s10052-019-6971-5,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U030,C2/P1,Performance Analysis of the Direct Position Determination Method in the Presence of Array Model Errors,https://www.mdpi.com/1424-8220/17/7/1550,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U031,C2/P2,Robust direct position determination methods in the presence of array model errors,https://link.springer.com/article/10.1186/s13634-018-0555-7,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U032,C2/P3,Microcalorimeter Spectroscopy at High Pulse Rates: a Multi-Pulse Fitting Technique,https://arxiv.org/pdf/1503.05989v2#page=6,沿用,[30],重叠脉冲联合拟合。选读，定位见逐篇解读
+U033,C2/B1,A Bayesian approach to improving the Born approximation for inverse scattering with high contrast materials,https://arxiv.org/pdf/1901.00909v2#page=7,增补,[50],把前向近似误差纳入推断。选读，定位见逐篇解读
+U034,C2/B2,"A theoretical framework for calibration in computer models: parametrization, estimation and convergence properties",https://arxiv.org/pdf/1508.07155v1#page=5,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U035,C2/B3,Cell response equalization of the ATLAS electromagnetic calorimeter without the direct knowledge of the ionization signals,https://cds.cern.ch/record/731840/files/sn-atlas-2005-054.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U036,C2/V1,A Generalization of Variable Elimination for Separable Inverse Problems Beyond Least Squares,https://arxiv.org/pdf/1302.0441v2#page=11,沿用,[26],超出最小二乘的变量消元。选读，定位见逐篇解读
+U037,C2/V2,Variable Projection for Non-Smooth Problems,https://arxiv.org/pdf/1601.05011v6#page=5,沿用,[27],非光滑问题的变量投影。选读，定位见逐篇解读
+U038,C2/W1,Subscedastic weighted least squares estimates,https://arxiv.org/pdf/2404.00753v4#page=6,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U039,C2/W2,A Note on Parameter Estimation for Misspecified Regression Models with Heteroskedastic Errors,https://arxiv.org/pdf/1509.05810v3#page=9,沿用,[28],均值模型失配下的权重。选读，定位见逐篇解读
+U040,C2/W3,Resurrecting weighted least squares,https://www.econ.uzh.ch/dam/jcr:e3cddc1b-f89d-4fb4-9474-c2c380355d69/joe_2017.pdf#page=5,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U041,C2/S1,Impact of sky localization uncertainty on ringdown inference,https://arxiv.org/pdf/2605.18595v2#page=2,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U042,C2/S2,Analyzing black-hole ringdowns,https://arxiv.org/pdf/2107.05609v2#page=11,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U043,C2/S3,Non-Bayesian Post-Model-Selection Estimation as Estimation Under Model Misspecification,https://arxiv.org/pdf/2308.11359v1#page=6,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U044,G1/G02,电阻条信号,http://fulir.irb.hr/11435/1/Studying%20signals%20in%20particle%20detectors%20with%20resistive%20elements%20such%20as%20the%202D%20resistive%20strip%20bulk%20MicroMegas.pdf,沿用,[04],有限电阻条的时间响应。选读，定位见逐篇解读
+U045,G1/G03,电荷弥散模拟,https://www.researchgate.net/publication/222406580_Simulating_the_charge_dispersion_phenomena_in_Micro_Pattern_Gas_Detectors_with_a_resistive_anode,沿用,[02],从沉积到多垫脉冲。选读，定位见逐篇解读
+U046,G1/G04,μ-RWELL,https://indico.mitp.uni-mainz.de/event/34/contributions/1459/attachments/1213/1283/The_micro-RWELL_detector.pdf,保留候选,,同主题报告或设备线索，优先查阅 [34]，未认定同一版本
+U047,G1/G05,PARSIFAL会议,https://indico.cern.ch/event/1471803/contributions/6967998/attachments/3281410/5864064/CHEP2026%20(4).pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U048,G1/G06,PICOSEC,https://arxiv.org/pdf/2509.13831,增补,[47],阈上电荷和精密取时。选读，定位见逐篇解读
+U049,G1/G07,PICOSEC报告,https://indico.global/event/6760/contributions/56029/attachments/28242/48990/Hamburg_Seminar_PICOSEC_5_12_Kallitsopoulou.pdf,保留候选,,同主题报告或设备线索，优先查阅 [47]，未认定同一版本
+U050,G1/G09,MicroBooNE II,https://arxiv.org/abs/1804.02583,沿用,[21],跨读出面验证电荷。选读，定位见逐篇解读
+U051,G1/G10,DNN ROI,https://www.phy.bnl.gov/~yuhw/papers/dnn-roi/dnn-roi-2.8-2.5.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U052,G1/G11,ProtoDUNE,https://cris.unibo.it/bitstream/11585/790606/4/Abi_2020_J._Inst._15_P12004_compressed.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U053,G1/G12,GEM μTPC,https://arxiv.org/html/1908.06253v1,沿用,[15],磁场下的角度扫描。选读，定位见逐篇解读
+U054,G1/G13,NEXT,https://arxiv.org/abs/2102.11931,沿用,[32],氙气光学成像反卷积。选读，定位见逐篇解读
+U055,G1/G14,Back-n MTPC会议,https://indico.cern.ch/event/1453371/contributions/6176734/attachments/2947466/5180049/hongkun%20chen.pdf,保留候选,,同主题报告或设备线索，优先查阅 [19]，未认定同一版本
+U056,G1/G15,MIMAC离子信号,https://hal.science/hal-03515288,增补,[41],微网信号的离子贡献反卷积。选读，定位见逐篇解读
+U057,G1/G16,CNN反卷积,https://arxiv.org/html/2202.12941v1,增补,[44],卷积网络和反卷积的验证目标。选读，定位见逐篇解读
+U058,G1/G17,NEWAGE学位论文,https://www-cr.scphys.kyoto-u.ac.jp/d_ron/sawanoD.pdf,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U059,G1/G18 | GM/4,Single-electron response and energy resolution of a Micromegas detector,https://arxiv.org/html/0901.2882v1 | https://doi.org/10.1016/j.nima.2009.07.015,沿用,[07],单电子增益涨落。选读，定位见逐篇解读
+U060,G1/G19,Micromegas雪崩,https://www.researchgate.net/publication/269288012_Understanding_avalanches_in_a_Micromegas_from_single-electron_response_measurement,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U061,G1/G20,NEWS-G,https://arxiv.org/html/1706.04934v2,增补,[36],球形计数器的波形位置代理。选读，定位见逐篇解读
+U062,G1/G21,NEWS-G响应,https://link.aps.org/doi/10.1103/PhysRevD.99.102003,保留候选,,同主题报告或设备线索，优先查阅 [36]，未认定同一版本
+U063,G1/G22,NEWS-G报告,https://indico.triumf.ca/event/348/contributions/4506/attachments/3275/4221/GUINEAPIG%202023%20NEWS-G.pdf,保留候选,,同主题报告或设备线索，优先查阅 [36]，未认定同一版本
+U064,G1/G24,T2K会议,https://indico.fnal.gov/event/63406/contributions/297847/attachments/181878/249577/NuFact2024%20-%20Technical%20Challenges%20for%20the%20new%20T2K%20High%20Angle%20TPCs%20-%20GCollazuol%20-%2020240919%20-%20v5.pdf,保留候选,,同主题报告或设备线索，优先查阅 [09–13]，未认定同一版本
+U065,G1/G25,可微模拟,https://arxiv.org/html/2309.04639v1,增补,[43],由前向模型求标定梯度。选读，定位见逐篇解读
+U066,G1/G26,可微模拟报告,https://indico.phys.ethz.ch/event/113/contributions/841/attachments/522/1118/NPML_diffsim_Granger.pdf,保留候选,,同主题报告或设备线索，优先查阅 [43]，未认定同一版本
+U067,G1/G27,MIMAC径迹,https://arxiv.org/html/1110.0955v1,增补,[45],分时切片与方向似然的早期方案。选读，定位见逐篇解读
+U068,G1/G28,CYGNO,https://pmc.ncbi.nlm.nih.gov/articles/PMC12592307/,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U069,G2/P02,Extended theorems for signal induction in particle detectors VCI 2004,10.1016/j.nima.2004.06.058,增补,[51],导电介质中的感应问题。出版页摘要，未采用旧 DOI
+U070,G2/P03,An extension of the Ramo-Shockley theorem for conducting media,,待核,,JINST 11 P11002 对应 [03]，候选题名不符，不作第二篇
+U071,G2/P04,Research and development of a segmented GEM readout detector,https://edoc.ub.uni-muenchen.de/31894/1/Jagfeld_Christoph.pdf,增补,[42],第三坐标与多击中歧义。学位论文图 2.7、5.14 及摘要
+U072,G2/P05,A Comparison of Micromegas with x/y Strip Charge Readouts for Directional Recoil Detection,https://arxiv.org/html/2410.00048v1,沿用,[06],正交条的上下层共享。选读，定位见逐篇解读
+U073,G2/P06,Statistics of electron avalanches and ultimate resolution of proportional counters,10.1016/0029-554X(70)90818-9,增补,[52],雪崩统计与分辨率的早期问题。仅书目及历史定位
+U074,G2/P07,Development of large size Micromegas detector for the upgrade of the ATLAS Muon system,10.1016/j.nima.2009.10.098,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U075,G2/P08,Spatial resolution of silicon microstrip detectors,10.1016/0168-9002(93)90255-G,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U076,G2/P09,Low-noise techniques in detectors,10.1146/annurev.ns.38.120188.001245,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U077,G2/P10,Least squares theory using an estimated dispersion matrix and its application to measurement of signals,,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U078,G2/P11,Least upper bound for the covariance matrix of a generalized least squares estimator in regression with applications to a seemingly unrelated regression model and a heteroscedastic model,10.1214/aos/1032298284,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U079,G2/P12,Generalized Least Squares,https://staff.ulsu.ru/semushin/_index/_pilocus/_gist/docs/mycourseware/2-compumath/2-reading/pdf-s/other_books/KariyaKurata.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U080,G2/P13,Consequences and Detection of Misspecified Nonlinear Regression Models,10.2307/2287845,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U081,G2/P14 | GM/7,Maximum Likelihood Estimation of Misspecified Models,https://econpapers.repec.org/RePEc:ecm:emetrp:v:50:y:1982:i:1:p:1-25 | https://doi.org/10.2307/1912526,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U082,G2/P15,On Profile Likelihood,10.1080/01621459.2000.10474219,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U083,G2/P16,Measurement Error Models,10.1002/9780470316665,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U084,G2/P17,Measurement Error in Nonlinear Models: A Modern Perspective,10.1201/9781420010138,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U085,G2/P18,Are There Two Regressions?,10.2307/2280676,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U086,G2/P19,Difference in Difference Meets Generalized Least Squares: Higher Order Properties,https://economics.mit.edu/research/publications/difference-difference-meets-generalized-least-squares-higher-order-properties,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U087,G2/P20,"Misspecified exponential regressions: Estimation, interpretation, and...",https://www.surrey.ac.uk/sites/default/files/2024-02/DP01-24.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U088,G2/P21,Semiparametric Models and Likelihood - The Power of Ranks,https://projecteuclid.org/ebooks/institute-of-mathematical-statistics-lecture-notes-monograph-series/Optimality/chapter/Semiparametric-Models-and-Likelihood---The-Power-of-Ranks/10.1214/09-LNMS5707.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U089,G2/P22,Performance of the High-Angle Time Projection Chambers in the Upgraded T2K Off-Axis Near Detector,https://arxiv.org/html/2511.18650v1,沿用,[13],装机后的自适应聚类。选读，定位见逐篇解读
+U090,G2/P23,Standalone codes for simulation and reconstruction of a triple-GEM: GTS and GRAAL,https://www.researchgate.net/publication/342308875_Standalone_codes_for_simulation_and_reconstruction_of_a_triple-GEM_GTS_and_GRAAL,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U091,G2/P24,Simulation of gas avalanche in a micro pixel chamber using Garfield++,https://www.researchgate.net/publication/247161218_Simulation_of_gas_avalanche_in_a_micro_pixel_chamber_using_Garfield,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U092,G2/P25,STRATOS guidance document on measurement error and misclassification of variables in observational epidemiology: Part 1 - basic theory and simple methods of adjustment,https://www.stratos-initiative.org/wp-content/uploads/2021/10/Keoghetal-2020.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U093,G2/P26,Measurement systems,https://www.cemmap.ac.uk/wp-content/uploads/2021/03/CWP1221-Measurement-systems.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U094,G2/P27,Resistive Fine Granularity Micromegas: Characterization and Performance for Different Spark Protection Resistive Schemes,https://arxiv.org/html/2411.17202v1,沿用,[31],局域电阻与双层 DLC。选读，定位见逐篇解读
+U095,G2/P28,Approximate Quasilikelihood Estimation in...,https://repository.lib.ncsu.edu/bitstreams/120155d0-0824-400e-a381-70c1cb44a89d/download,待核,,题名不完整
+U096,G2/P30,Signal formation in detectors with resistive elements,https://indico.cern.ch/event/1339732/attachments/2744111/4774312/DTSeminar2023DjunesJanssens.pdf,增补,[46],电阻元件与时变信号的报告。报告会议页
+U097,G2/P31,The Silicon Vertex Detector for b-tagging at Belle II,https://repositum.tuwien.at/bitstream/20.500.12708/5620/2/Valentan%20Manfred%20-%202013%20-%20The%20Silicon%20Vertex%20Detector%20for%20b-tagging%20at%20Belle%20II.pdf,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U098,G2/P32,Development of planar pixel sensors for the ATLAS Inner Tracker upgrade,https://inis.iaea.org/records/1fgnr-mhp57/files/42052457.pdf?download=1,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U099,G2/P33,Simultaneous photon counting and charge integrating for pulse pile-up correction in paralyzable photon counting detectors,https://www.researchgate.net/publication/371949886_Simultaneous_photon_counting_and_charge_integrating_for_pulse_pile-up_correction_in_paralyzable_photon_counting_detectors,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U100,G2/P34,3-D Tracking of Nuclear Recoils in a Miniature Time Projection Chamber,https://arxiv.org/pdf/1407.7013,增补,[33],像素读出的三维反冲径迹。选读，定位见逐篇解读
+U101,G2/P35,Methods and Techniques for Construction of large area Micromegas,https://www.etp.physik.uni-muenchen.de/publications/theses/download/master_mherrmann1.pdf,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U102,G2/P36,First results of imaging properties and test beam for Resistive u-PIC 20m,https://indico.cern.ch/event/676702/contributions/2816952/attachments/1576088/2489129/Rd51_dic2017_tb.pdf,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U103,G2/P37,Necessary and sufficient conditions for the ordinary least squares estimators (OLSE) to be the best linear unbiased estimators (BLUE),http://dmle.icmat.es/pdf/RACSAM_2007_101_01_06.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U104,G2/P38,On the equality of the ordinary least squares estimators and the best linear unbiased estimators in multivariate growth-curve models,https://scispace.com/pdf/on-the-equality-of-the-ordinary-least-squares-estimators-and-3326p2b13q.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U105,G2/P39,JMKMOD Version 7.0 User Manual,https://cxc.harvard.edu/cal/Downloads/Hrma/software/jmkmod/jmkman.pdf,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U106,G2/P40,Study of Streamer Development in Resistive Plate Chamber,https://arxiv.org/pdf/2005.13911,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U107,G2/P41,"HYDRA prototype - a Time Projection Chamber for Light Hypernuclei Study at R3B, GSI/FAIR",https://repository.gsi.de/record/363810/files/Ji_Liancheng_2025.pdf?subformat=pdfa&version=1,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U108,G2/P42,Current Status and Future Developments of...,https://www.mdpi.com/2076-3417/11/12/5362,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U109,G2/P43,Research and Development for Near Detector Systems Towards Long Term Evolution of Ultra-precise Long-baseline Neutrino Experiments,https://arxiv.org/html/1901.04346v1,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U110,G2/P44,Signal Induction,https://indico.cern.ch/event/1239595/contributions/5385987/attachments/2761771/4810016/School-Signal-Induction.pdf,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U111,G2/P45,Physics at the LHC in the muon channels,https://inis.iaea.org/records/0tp3b-ake45/files/27073108.pdf?download=1,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U112,G2/P46,micro-RWELL Activity (RD-FA 2018-2019): A systematic stress study of the DLC as component of the micro-RWELL,https://agenda.infn.it/event/16023/contributions/32286/attachments/22806/25935/micro-RWELL-_Activity_-_RD-fa-2018-2019-Bencivenni.pdf,保留候选,,同主题报告或设备线索，优先查阅 [34]，未认定同一版本
+U113,G2/P47,Development of radiation hard pixel sensors for the ATLAS Upgrade,https://bib-pubdb1.desy.de/record/292090/files/These%20S.%20Terzo.pdf,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U114,G2/P48,Software and data processing in particle physics II,https://ipnp.cz/~kodys/works/uceni/prednaska/Lecture_SoftwareAndDataProcessingInParticlePhysics_II_Full.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U115,G2/P49,"Spectral, Photon Counting Computed Tomography: Technology and Applications",https://www.scribd.com/document/592595186/Spectral-Photon-Counting-Computed-Tomography-Technology-and-Applications-CRC-Press-2020,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U116,G2/P50,Bayes linear estimator in the general linear model,https://arxiv.org/pdf/2506.21192,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U117,G2/P51,A robust approach for regression analysis of panel count data with time-varying covariates,https://projecteuclid.org/journals/bernoulli/volume-30/issue-4/A-robust-approach-for-regression-analysis-of-panel-count-data/10.3150/23-BEJ1713.pdf,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U118,G2/P52,Estrogen receptor expression on breast cancer patients survival under shape restrictions,https://projecteuclid.org/journals/annals-of-applied-statistics/volume-15/issue-3/Estrogen-receptor-expression-on-breast-cancer-patients-survival-under-shape/10.1214/21-AOAS1446.pdf,保留候选,,具体应用与本稿分层气体读出问题距离较远，未提取结果
+U119,G2/P53,,https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi=21c55d9e48751fe687f87ad7f665dd7105eb11b8,待核,,P53 无题名，按链接哈希未确定来源
+U120,G2/P54,Mixtures-of-Regressions with Measurement Error,https://uknowledge.uky.edu/cgi/viewcontent.cgi?article=1039&context=statistics_etds,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U121,GM/2,The micro-Resistive WELL detector: a compact spark-protected single amplification-stage MPGD,https://doi.org/10.1088/1748-0221/10/02/P02008,增补,[34],单级 WELL 与电阻读出。摘要与公开节选
+U122,GM/3,Development of Micromegas detectors with resistive anode strips for the ATLAS New Small Wheel,https://doi.org/10.1016/j.nima.2015.11.091,待核,,题名与 DOI 匹配存疑，暂不据此引用
+U123,GM/5,Particle Detection with Drift Chambers,https://doi.org/10.1007/978-3-540-76684-1,保留候选,,相关仪器、模拟或背景，未完成原文方法核对
+U124,GM/6,"Detection, Estimation, and Modulation Theory, Part I",https://doi.org/10.1002/9781118625750,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+U125,GM/8,The Econometric Analysis of Time Series,,保留候选,,方法或跨领域线索，未独立核实其相对已选工作的增量，不作证据
+R55,审后增补,A spark-resistant bulk-micromegas chamber for high-rate applications,https://doi.org/10.1016/j.nima.2011.03.025,增补,[55],高计数率下的阻性条防护，出版页
+R56,审后增补,Development of Floating Strip Micromegas Detectors,https://edoc.ub.uni-muenchen.de/16972/1/Bortfeldt_Jonathan.pdf,增补,[56],单平面倾角拟合与角分布，原文选读
+R57,审后增补,Performance of the micro-TPC Reconstruction for GEM Detectors at High Rate,https://arxiv.org/pdf/1803.07266v1,增补,[57],高计数率与中面位置估计，原文选读
+R58,审后增补,Research and development in cylindrical triple-GEM detector with $\mu$TPC readout for the BESIII experiment,https://arxiv.org/pdf/1904.06548v1,增补,[58],簇内条序、邻条比与坐标修正，原文选读
+R59,审后增补,Texas Active Target (TexAT) Detector for Experiments With Rare Isotope Beams,https://arxiv.org/pdf/1906.07845v2,增补,[59],主动靶的条链配对与时间歧义，原文选读
+R60,审后增补,Restoring Original Signal From Pile-up Signal using Deep Learning,https://arxiv.org/pdf/2304.14496v1,增补,[60],TexAT 堆积波形与配对容差，原文选读

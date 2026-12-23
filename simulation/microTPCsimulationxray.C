@@ -75,6 +75,12 @@ struct SimulationConfig {
     double phiDeg = 0;
     unsigned int seed = 42;
     std::string positionMode = "center";
+    std::string detectorDir = "microTPC5mmone";
+    std::string gasFile = "ar_45_cf4_40_co2_15100-100000.gas";
+    std::string fieldFile = "field.txt";
+    std::string sampleLibrary = "result/legacy/samplelibrarysmall.root";
+    double photonEnergyEv = 8.0e3;
+    bool allowIncompleteLibrary = false;
 };
 
 void PrintUsage(const char* program) {
@@ -87,6 +93,12 @@ void PrintUsage(const char* program) {
         << "  --phi-deg V         azimuth from +x toward +y (default: 0)\n"
         << "  --seed N            non-zero deterministic seed (default: 42)\n"
         << "  --position-mode center|uniform\n"
+        << "  --detector-dir PATH detector mesh/field/gas directory\n"
+        << "  --gas-file NAME     gas file relative to detector directory\n"
+        << "  --field-file NAME   field file relative to detector directory\n"
+        << "  --sample-library PATH\n"
+        << "  --photon-energy-ev V (default: 8000)\n"
+        << "  --allow-incomplete-library true|false (testing only)\n"
         << "\nLegacy positional form is still accepted:\n"
         << "  " << program << " [runid] [output-root-file] [n-events]\n";
 }
@@ -119,12 +131,26 @@ SimulationConfig ParseConfig(int argc, char** argv) {
             else if (argument == "--seed") {
                 config.seed = static_cast<unsigned int>(std::stoul(value));
             } else if (argument == "--position-mode") config.positionMode = value;
-            else throw std::invalid_argument("unknown option: " + argument);
+            else if (argument == "--detector-dir") config.detectorDir = value;
+            else if (argument == "--gas-file") config.gasFile = value;
+            else if (argument == "--field-file") config.fieldFile = value;
+            else if (argument == "--sample-library") config.sampleLibrary = value;
+            else if (argument == "--photon-energy-ev") {
+                config.photonEnergyEv = std::stod(value);
+            } else if (argument == "--allow-incomplete-library") {
+                if (value == "true") config.allowIncompleteLibrary = true;
+                else if (value == "false") config.allowIncompleteLibrary = false;
+                else throw std::invalid_argument(
+                    "allow-incomplete-library must be true or false");
+            } else throw std::invalid_argument("unknown option: " + argument);
         }
     }
     if (config.nEvents == 0 || config.seed == 0 ||
         !std::isfinite(config.thetaDeg) || config.thetaDeg < 0.0 ||
         config.thetaDeg >= 90.0 || !std::isfinite(config.phiDeg) ||
+        !std::isfinite(config.photonEnergyEv) || config.photonEnergyEv <= 0.0 ||
+        config.detectorDir.empty() || config.gasFile.empty() ||
+        config.fieldFile.empty() || config.sampleLibrary.empty() ||
         (config.positionMode != "center" && config.positionMode != "uniform")) {
         throw std::invalid_argument("invalid events, seed, angle, or position mode");
     }
@@ -132,7 +158,7 @@ SimulationConfig ParseConfig(int argc, char** argv) {
         std::ostringstream name;
         const int phiLabel = static_cast<int>(std::lround(
             std::fmod(std::fmod(config.phiDeg, 360.0) + 360.0, 360.0)));
-        name << "../result/angle_scan/theta" << std::setw(3) << std::setfill('0')
+        name << "result/angle_scan/theta" << std::setw(3) << std::setfill('0')
              << static_cast<int>(std::lround(config.thetaDeg))
              << "_phi" << std::setw(3) << std::setfill('0') << phiLabel
              << "_seed" << config.seed << ".root";
@@ -159,8 +185,16 @@ int main(int argc, char *argv[])
     }
     const int runid = config.runid;
     const std::string outputFile = config.outputFile;
+    const std::filesystem::path outputPath(outputFile);
+    if (std::filesystem::exists(outputPath)) {
+        std::cerr << "Error: refusing to overwrite existing output file "
+                  << outputPath << std::endl;
+        return 1;
+    }
+    if (!outputPath.parent_path().empty()) {
+        std::filesystem::create_directories(outputPath.parent_path());
+    }
 
-    std::string detector = "microTPC5mmone";
     constexpr double pitch = 0.04;
     const unsigned int nEvents = config.nEvents;
     constexpr int N_STRIPS = 20;                 // x/y 方向各 20 条
@@ -172,11 +206,16 @@ int main(int argc, char *argv[])
     std::cout << "Simulation configuration: theta=" << config.thetaDeg
               << " deg, phi=" << config.phiDeg << " deg, events=" << nEvents
               << ", seed=" << config.seed
-              << ", position-mode=" << config.positionMode << std::endl;
+              << ", position-mode=" << config.positionMode
+              << ", photon-energy=" << config.photonEnergyEv << " eV\n"
+              << "  detector=" << config.detectorDir << "\n"
+              << "  gas=" << config.gasFile << "\n"
+              << "  field=" << config.fieldFile << "\n"
+              << "  sample-library=" << config.sampleLibrary << std::endl;
 
     // ---------- 加载抽样库 ----------
-    const char *libFile = "../analysis/samplelibrarysmall.root";
-    TFile *fLib = TFile::Open(libFile, "READ");
+    const std::string libFile = config.sampleLibrary;
+    TFile *fLib = TFile::Open(libFile.c_str(), "READ");
     if (!fLib || fLib->IsZombie()) {
         std::cerr << "Error: Cannot open " << libFile << std::endl;
         return 1;
@@ -199,7 +238,10 @@ int main(int argc, char *argv[])
         meta->SetBranchAddress("ymax",  &ymax);
         meta->SetBranchAddress("nbins", &nbins);
         meta->SetBranchAddress("t",     &meta_t);
-        meta->GetEntry(0);
+        if (meta->GetEntry(0) <= 0 || !meta_t || meta_t->size() != 140 || meta_t->at(1) - meta_t->at(0) != 5.) {
+            std::cerr << "Expected a 5 ns X-ray library (140 points)" << std::endl;
+            return 1;
+        }
         gLib_xmin  = xmin;
         gLib_xmax  = xmax;
         gLib_ymin  = ymin;
@@ -245,23 +287,39 @@ int main(int argc, char *argv[])
         }
         std::cout << "  Total non-empty regions: " << nNonEmpty
                   << " / " << gLib_nbins * gLib_nbins << std::endl;
+        if (nNonEmpty != gLib_nbins * gLib_nbins &&
+            !config.allowIncompleteLibrary) {
+            std::cerr << "Error: sample library is incomplete; refusing a physics run. "
+                      << "Use --allow-incomplete-library true only for a smoke test."
+                      << std::endl;
+            fLib->Close();
+            return 1;
+        }
     }
     // NOTE: fLib 不关闭，各 region tree 需要它保持打开
 
     // ---------- 气体 ----------
     MediumMagboltz gas;
-    gas.LoadGasFile("../" + detector + "/ar_45_cf4_40_co2_15100-100000.gas");
+    const std::filesystem::path detectorDir(config.detectorDir);
+    const std::filesystem::path gasPath = detectorDir / config.gasFile;
+    const std::filesystem::path fieldPath = detectorDir / config.fieldFile;
+    if (!std::filesystem::exists(gasPath) || !std::filesystem::exists(fieldPath)) {
+        std::cerr << "Error: missing gas or field file: " << gasPath
+                  << " / " << fieldPath << std::endl;
+        return 1;
+    }
+    if (!gas.LoadGasFile(gasPath.string())) return 1;
     constexpr double rPenning = 0.20;
     constexpr double lambdaPenning = 0.;
     gas.EnablePenningTransfer(rPenning, lambdaPenning, "ar");
-    gas.LoadIonMobility("IonMobility_Ar+_Ar.txt");
+    if (!gas.LoadIonMobility("IonMobility_Ar+_Ar.txt")) return 1;
     gas.SetMaxElectronEnergy(200.);
 
     // ---------- 电场 ----------
     ComponentComsol fm;
-    fm.Initialise(("../" + detector + "/mesh.mphtxt").c_str(),
-                  ("../" + detector + "/mplist.txt").c_str(),
-                  ("../" + detector + "/field.txt").c_str(), "mm");
+    if (!fm.Initialise((detectorDir / "mesh.mphtxt").string(),
+                  (detectorDir / "mplist.txt").string(),
+                  fieldPath.string(), "mm")) return 1;
     fm.EnablePeriodicityX();
     fm.EnablePeriodicityY();
     fm.SetGas(&gas);
@@ -294,11 +352,7 @@ int main(int argc, char *argv[])
     drift.SetDistanceSteps(1.e-3);
 
     // ---------- 输出 Tree ----------
-    const std::filesystem::path outputPath(outputFile);
-    if (!outputPath.parent_path().empty()) {
-        std::filesystem::create_directories(outputPath.parent_path());
-    }
-    TFile *fout = new TFile(outputFile.c_str(), "RECREATE");
+    TFile *fout = new TFile(outputFile.c_str(), "CREATE");
     if (!fout || fout->IsZombie()) {
         std::cerr << "Error: Cannot create output file " << outputFile << std::endl;
         return 1;
@@ -413,7 +467,7 @@ int main(int argc, char *argv[])
         const double dx = std::sin(trackAngleRad) * std::cos(trackPhiRad);
         const double dy = std::sin(trackAngleRad) * std::sin(trackPhiRad);
         const double dz = -std::cos(trackAngleRad);  // 向下，默认垂直入射
-        constexpr double eGamma = 8.0e3; // 8 keV X-ray
+        const double eGamma = config.photonEnergyEv;
         // —— 计算斜率与截距（z 为自变量） ——
         kx = dx / dz;
         ky = dy / dz;
@@ -691,7 +745,11 @@ int main(int argc, char *argv[])
     double metadataPitchCm = pitch;
     double metadataZMidCm = 0.25;
     std::string metadataPositionMode = config.positionMode;
-    std::string metadataLibrary = "../analysis/samplelibrarysmall.root";
+    std::string metadataLibrary = config.sampleLibrary;
+    std::string metadataDetectorDir = config.detectorDir;
+    std::string metadataGasFile = config.gasFile;
+    std::string metadataFieldFile = config.fieldFile;
+    double metadataPhotonEnergyEv = config.photonEnergyEv;
     metadata.Branch("theta_deg", &metadataThetaDeg);
     metadata.Branch("phi_deg", &metadataPhiDeg);
     metadata.Branch("seed", &metadataSeed);
@@ -702,6 +760,10 @@ int main(int argc, char *argv[])
     metadata.Branch("z_mid_cm", &metadataZMidCm);
     metadata.Branch("position_mode", &metadataPositionMode);
     metadata.Branch("sample_library", &metadataLibrary);
+    metadata.Branch("detector_dir", &metadataDetectorDir);
+    metadata.Branch("gas_file", &metadataGasFile);
+    metadata.Branch("field_file", &metadataFieldFile);
+    metadata.Branch("photon_energy_ev", &metadataPhotonEnergyEv);
     metadata.Branch("primary_electrons", &nPrimary);
     metadata.Branch("drift_success", &nDriftSuccess);
     metadata.Branch("readout_in_range", &nReadoutInRange);

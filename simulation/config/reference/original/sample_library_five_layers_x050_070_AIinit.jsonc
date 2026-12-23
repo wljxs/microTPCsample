@@ -1,0 +1,27 @@
+// 单电子漂移至0.10mm后周期抽库；10000为每层生成次数。
+{
+    "outputDir": "result2/layered/sampled/x050_070",
+    "totalTime": 700.0,
+    "libraryFile": "result2/fixed_plane/avalanche_library/samplelibrary_avalanche.root",
+    "injection": {
+        "xMinMm": 0.5,
+        "xMaxMm": 0.7,
+        "yMinMm": 0.4,
+        "yMaxMm": 0.8
+    },
+    "simulation": {
+        "nEvents": 10000,
+        "seed": 18116000,
+        "detectorDir": "microTPC5mmsmall_dlc",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "dlc560.txt",
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "n": 1,
+        "tau": 50.0,
+        "sampleInterval": 25.0
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "simDir": "data/sim/raw_adc_full_AIinit",
+  "templateDir": "data/template",
+  "outputDir": "result/sim/microtpc/posrelation",
+  "anglesDeg": [0, 10, 20, 30, 40],
+  "shards": 100,
+  "gridBins": 20,
+  "noiseAdc": 5.0,
+  "noiseSeed": 42,
+  "maxEventsPerAngle": 100,
+  "maxIterations": 20,
+  "damping": 0.5,
+  "stepTolMm": 0.0005,
+  "methods": ["blind_weighted", "blind_unweighted", "joint", "cross_a5"]
+}

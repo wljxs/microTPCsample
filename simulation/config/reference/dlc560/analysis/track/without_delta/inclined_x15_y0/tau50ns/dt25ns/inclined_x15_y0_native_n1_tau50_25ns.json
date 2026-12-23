@@ -1,0 +1,31 @@
+{
+  "inputFile": "result/sampled/raw/tracks/without_delta/inclined_x15_y0/events.root",
+  "templateDirectory": "result/sampled/raw/templates",
+  "outputFile": "result/analysis/track/without_delta/inclined_x15_y0/tau50ns/dt25ns/inclined_x15_y0_native_n1_tau50_25ns.root",
+  "nEvents": 10000,
+  "waveformScale": 4200.0,
+  "adcSigma": 5.0,
+  "noiseSeed": [
+    20261019,
+    20261020
+  ],
+  "peakCut": 0.0,
+  "cuts": {
+    "clusterMinEnergy": [
+      0,
+      0
+    ],
+    "clusterMinMaxAmp": 0,
+    "clusterMinTierCharge": 3
+  },
+  "electronics": {
+    "sampleInterval": 25.0,
+    "components": [
+      {
+        "n": 1,
+        "tau": 50.0,
+        "weight": 1.0
+      }
+    ]
+  }
+}

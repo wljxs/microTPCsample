@@ -1,0 +1,24 @@
+{
+  "outputDir": "result/sampled/raw/tracks/without_delta/inclined_x25_y0",
+  "totalTime": 700.0,
+  "simulation": {
+    "runid": 24,
+    "nEvents": 10000,
+    "detectorDir": "microTPC5mmsmall_dlc",
+    "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+    "fieldFile": "dlc560.txt",
+    "theta": 25.0,
+    "phi": 0.0,
+    "seed": 42,
+    "mode": "uniform",
+    "deltaElectron": false,
+    "sampleInterval": 5.0,
+    "pitch": 0.04,
+    "gap": 0.5
+  },
+  "electronics": {
+    "n": 1,
+    "tau": 50.0,
+    "sampleInterval": 25.0
+  }
+}

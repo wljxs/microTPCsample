@@ -1,0 +1,24 @@
+{
+  "inputFile": "result/sampled/raw/tracks/without_delta/inclined_x20_y20/events.root",
+  "templateDirectory": "result/sampled/raw/templates",
+  "outputFile": "result/analysis/charge/total/inclined_x20_y20/tau50ns/dt5ns/inclined_x20_y20_total_n1_tau50_5ns_wave_residual_mean.root",
+  "nEvents": 10000,
+  "subtractWaveResidualMean": true,
+  "waveformScale": 4200.0,
+  "adcSigma": 5.0,
+  "noiseSeed": [
+    20261019,
+    20261020
+  ],
+  "electronics": {
+    "sampleInterval": 5,
+    "components": [
+      {
+        "n": 1,
+        "tau": 50.0,
+        "weight": 1.0
+      }
+    ]
+  },
+  "usePreShapedWaveforms": true
+}

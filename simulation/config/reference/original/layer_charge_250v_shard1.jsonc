@@ -1,0 +1,34 @@
+{
+    "outputDir": "result/layer_charge_250v_5000/shard1",
+    "totalTime": 700.0,
+    "simulation": {
+        "runid": 1,
+        "nEvents": 27000,
+        "detectorDir": "microTPC5mmone",
+        "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
+        "fieldFile": "field250.txt",
+        "theta": 0.0,
+        "phi": 45.0,
+        "seed": 27638,
+        "mode": "uniform",
+        "deltaElectron": false,
+        "sampleInterval": 5.0,
+        "pitch": 0.04,
+        "gap": 0.5
+    },
+    "electronics": {
+        "sampleInterval": 25.0,
+        "shapers": [
+            {
+                "n": 1,
+                "tau": 64.9575835591,
+                "weight": 0.456068652987
+            },
+            {
+                "n": 2,
+                "tau": 10.6229493583,
+                "weight": 0.543931347013
+            }
+        ]
+    }
+}
