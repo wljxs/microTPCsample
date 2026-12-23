@@ -1,6 +1,6 @@
 # microTPCsample 项目约定
 
-本文件适用于整个仓库。先读任务所在目录的说明和相关实现；构建与运行环境以所在目录的 `README.md` 或构建配置为准，未写明时先核对或确认再执行。命名与编码细则见 [coding_style.md](coding_style.md)，拆分、复用和命名的取舍见 [CODE_PHILOSOPHY.md](CODE_PHILOSOPHY.md)。microTPC 的物理量约定、验证条件和结果组织见 [模拟分析说明](analysis/sim/README.md) 和 [microTPC 分析入口](analysis/sim/macro/microtpc/README.md)。
+本文件适用于整个仓库。先读任务所在目录的说明和相关实现；构建与运行环境以所在目录的 `README.md` 或构建配置为准，未写明时先核对或确认再执行。命名与编码细则见 [coding_style.md](coding_style.md)，拆分、复用和命名的取舍见 [CODE_PHILOSOPHY.md](CODE_PHILOSOPHY.md)。microTPC 的物理量约定、验证条件和结果组织见 [模拟分析说明](analysis/sim/README.md)。
 
 ## 代码组织与写法
 
@@ -12,7 +12,7 @@
 - 绘图入口读取已保存的数值或比较结果，可以做展示所需的取值、单位换算、分箱和排版。拟合、参数估计和用于研究结论的统计量由分析或比较入口计算并保存。
 - 有独立计算职责的操作可以提取函数。单个入口使用的函数和结构体放在原文件，多处需要同一实现时再共享。几行直接的读取、取值或累加可以留在各自的使用位置。
 - 配置、数据结构和分支按当前需求设计，已有配置直接使用。同一方法的网格、角度、噪声和统计量选择等通过参数指定，不按配置复制代码。
-- 沿用所在模块的文件和变量命名、缩进、括号、注释和 ROOT 宏风格。英文命名直接表达用途、单位和维度，中文注释说明关键定义、公式、假设和输入约定。参考 [单电子总波形](analysis/sim/macro/microtpc/charge/singleelectron/data/total/) 和 [径迹逐条分层重建](analysis/sim/macro/microtpc/charge/track1/data/strip/xy_pos_seg/)。
+- 沿用所在模块的文件和变量命名、缩进、括号、注释和 ROOT 宏风格。英文命名直接表达用途、单位和维度，中文注释说明关键定义、公式、假设和输入约定。参考 [单电子基础波形](analysis/sim/singleelectron/basic/data/total/) 和 [径迹逐条分层重建](analysis/sim/track/strip_reco/data/xy_pos_seg/)。
 - 在入口注释或模块说明写清输入约定。模块间约定的格式由上游准备，下游按约定读取。保留 I/O、数据有效性、求解状态和不收敛等会影响可信结果的检查。
 - C++/ROOT 分析优先使用项目已有的 ROOT 类型、I/O 和求解器。分析文件的具体写法及代码入口见 [C++/ROOT 实例](CODE_PHILOSOPHY.md#croot-实例)。
 

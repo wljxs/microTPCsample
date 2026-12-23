@@ -22,7 +22,7 @@ set(LIB_SOURCES
 
 ROOT_GENERATE_DICTIONARY(BeamAnalysis_dict
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Event/DataModel.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/../pubilc/MicroTPCData.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../public/MicroTPCData.h
     MODULE BeamAnalysis
     LINKDEF ${CMAKE_CURRENT_SOURCE_DIR}/include/LinkDef.h
 )
@@ -34,7 +34,7 @@ target_include_directories(BeamAnalysisLib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Algorithm
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Detector
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Event
-    ${CMAKE_CURRENT_SOURCE_DIR}/../pubilc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../public
     ${ROOT_INCLUDE_DIRS}
 )
 
