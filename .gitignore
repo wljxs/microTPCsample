@@ -29,6 +29,8 @@ simulation/microTPC5mmsmall/
 *.swp
 *~
 .DS_Store
+AutoDict_*
+*_tmp_*
 
 # Additional analysis/simulation result and raw output directories
 analysis_simulation/result/
