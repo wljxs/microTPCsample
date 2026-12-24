@@ -24,8 +24,9 @@ root -l -b -q 'analysis/exp/macro/build_exp_matrix_AIinit.C("data/sim/raw_adc_fu
 | 选簇与 DUT 对齐 | `DeconvAlignScript_AIinit` | 支持 `alignmentMaxMaxAmp`（按事例）与 `alignmentMaxClusterAmp`（按簇）以及 `alignmentMinimizerTolerance` → `DeconvAligned_t0.root` |
 | 径迹拟合与残差 | `DeconvTrackScript_AIinit` | **默认使用纯电荷加权 WLS（`trackFitMethod = "wls"`）**；配置设为 `"cov"` 时使用逐层协方差+偏差拟合 → `DeconvAnalysis_t0.root` |
 | 诊断绘图 | `DeconvPlotScript_AIinit` | 读取 `DeconvAnalysis_t0.root` + `DeConvInfo.root` → `DeconvPlots_t0.root` |
-| 路径子深度局部模板盲迭代 | `PathSegmentNNLS_AIinit` | 读取普通 NNLS 对齐与延迟结果，进行路径平均子深度局部模板盲迭代 NNLS（纯 WLS） |
-| 径迹引导 MAP-NNLS | `TrackGuidedMAPNNLS_AIinit` | 读取普通 NNLS 候选、延迟表及原始波形，进行逐条 MAP-NNLS |
+| 路径子深度局部模板盲迭代 | `PathSegmentNNLS_AIinit` | 读取延迟表、全局初值矩阵与局部模板表，进行路径平均子深度局部模板盲迭代 NNLS（输出与 `DeconvNNLSScript_AIinit` 同格式的 `DeConvInfo.root`） |
+
+> 历史实验脚本 `TrackGuidedMAPNNLS_AIinit` 已归档至 `archive/exp/MAPNNLS/TrackGuidedMAPNNLS_AIinit.cpp`。
 
 ## 配置目录
 
@@ -43,6 +44,6 @@ root -l -b -q 'analysis/exp/macro/build_exp_matrix_AIinit.C("data/sim/raw_adc_fu
 bash analysis/exp/analyze_run_t_AIinit.sh 338 track
 bash analysis/exp/analyze_run_t_AIinit.sh 338 pathseg
 
-# 显式指定配置文件运行 MAP-NNLS 或指定步骤
-bash analysis/exp/analyze_run_t_AIinit.sh 338 map ../config/aiinit2/config338_t.json
+# 显式指定配置文件运行指定步骤
+bash analysis/exp/analyze_run_t_AIinit.sh 338 track ../config/aiinit2/config338_t.json
 ```

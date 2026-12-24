@@ -33,7 +33,6 @@ set(SOURCES
     src/Script/DeconvTrackScript_AIinit.cpp
     src/Script/DeconvPlotScript_AIinit.cpp
     src/Script/PathSegNNLS/PathSegmentNNLS_AIinit.cpp
-    src/Script/MAPNNLS/TrackGuidedMAPNNLS_AIinit.cpp
 )
 
 set(INCLUDE_DIRS

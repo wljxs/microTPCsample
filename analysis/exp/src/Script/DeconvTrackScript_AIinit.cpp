@@ -29,61 +29,6 @@
 using DeconvAlignment::SelectedCluster;
 using DeconvAlignment::TierMask;
 
-namespace {
-
-// 纯电荷加权最小二乘（WLS）径迹拟合：仅使用通过 5 sigma mask 的有效层，不依赖协方差矩阵或逐层偏差修正。
-ClusterTrack FitChargeWeightedTrack(const ClusterResidual& fitResidual, const std::vector<double>& tierCharge,
-                                    double zRef) {
-  ClusterTrack track;
-  constexpr double kTiny = 1e-12;
-  const int nTier = std::min<int>({fitResidual.n_tier, static_cast<int>(fitResidual.position.size()),
-                                   static_cast<int>(fitResidual.z_vec.size()), static_cast<int>(tierCharge.size())});
-  double sw = 0., sz = 0., sp = 0., szz = 0., szp = 0.;
-  int nUsed = 0;
-  for (int tier = 0; tier < nTier; ++tier) {
-    const double p = fitResidual.position[tier];
-    const double z = fitResidual.z_vec[tier];
-    const double w = tierCharge[tier];
-    if (!std::isfinite(p) || !std::isfinite(z) || !(w > kTiny)) continue;
-    const double dz = z - zRef;
-    sw += w;
-    sz += w * dz;
-    sp += w * p;
-    szz += w * dz * dz;
-    szp += w * dz * p;
-    ++nUsed;
-  }
-  if (nUsed < 2 || !(sw > kTiny)) return track;
-  const double det = sw * szz - sz * sz;
-  if (!(std::fabs(det) > kTiny)) return track;
-
-  const double mid = (szz * sp - sz * szp) / det;
-  const double slope = (sw * szp - sz * sp) / det;
-  if (!std::isfinite(mid) || !std::isfinite(slope)) return track;
-
-  double chi2 = 0.;
-  for (int tier = 0; tier < nTier; ++tier) {
-    const double p = fitResidual.position[tier];
-    const double z = fitResidual.z_vec[tier];
-    const double w = tierCharge[tier];
-    if (!std::isfinite(p) || !std::isfinite(z) || !(w > kTiny)) continue;
-    const double r = p - (mid + slope * (z - zRef));
-    chi2 += w * r * r;
-  }
-
-  track.nLayers = nUsed;
-  track.ndf = nUsed - 2;
-  track.k = slope;
-  track.b = mid - slope * zRef;
-  track.microTPCposition = mid;
-  track.chi2 = chi2;
-  track.chi2_re = track.ndf > 0 ? chi2 / track.ndf : std::numeric_limits<double>::infinity();
-  track.isValid = true;
-  return track;
-}
-
-}  // namespace
-
 bool DeconvTrackScript_AIinit::Validate() const {
   const auto cfg = DeconvInit::LoadCommonConfig(GetConfig(), m_scriptConfig);
   if (cfg.alignedFile.empty() || cfg.analysisFile.empty()) {
@@ -378,7 +323,8 @@ bool DeconvTrackScript_AIinit::WriteAnalysisResults(const std::string& analysisF
       record.cluster.track =
           AnalysisUtils::FitClusterTrack(fitResidual, cov.covariance[type], cov.bias[type], cuts.z_ref_position);
     } else {
-      record.cluster.track = FitChargeWeightedTrack(fitResidual, record.cluster.chargetier, cuts.z_ref_position);
+      record.cluster.track = DeconvInit::FitChargeWeightedTrack(fitResidual.position, record.cluster.chargetier,
+                                                                fitResidual.z_vec, cuts.z_ref_position);
     }
     if (record.cluster.track.isValid) {
       const double truthPosition = record.residual.trueB + record.residual.trueK * cuts.z_ref_position;

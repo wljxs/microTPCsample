@@ -1,6 +1,6 @@
 # DLC560 原始电流模拟
 
-在本目录执行，路径相对本目录。C++17、CMake、ROOT、Garfield++（含 GarfieldRandom）、OpenMP、nlohmann/json。先加载 ROOT 和 Garfield++ 环境。当前 0.5 ns 主流程源码（`microTPC_raw_AIinit.C`、`microTPCsample_AIinit.C`、`microTPCsimulation_AIinit.C` 与 `Config.h`）放根目录，辅助与历史 5 ns 工具源码放 [tools](tools/)，ROOT 宏及抽库工具放 [macro](macro/)。运行前选新输出路径。
+在本目录执行，路径相对本目录。C++17、CMake、ROOT、Garfield++（含 GarfieldRandom）、OpenMP、nlohmann/json。先加载 ROOT 和 Garfield++ 环境。当前 0.5 ns 主流程源码（`microtpc_raw_AIinit.C`、`microtpc_sample_AIinit.C`、`microtpc_simulation_AIinit.C` 与 `sim_config.h`）统一遵循 [coding_style.md](../coding_style.md)（默认单位 `mm`/`ns`/`deg`/`fC`，调 Garfield++ 时统一经 `sim_config::mm_to_cm` / `cm_to_mm` 换算）；辅助与历史 5 ns 工具源码放 [tools](tools/)，ROOT 宏及抽库工具放 [macro](macro/)。运行前选新输出路径。
 
 ## 从现有库取两条径迹和两个单电子
 
@@ -12,18 +12,18 @@ build/template --z-uniform config/template_AIinit.json ../data/sim/track/events.
 root -l -b -q '../analysis/sim/diagnostics/MCtrue.C("../data/sim/track/events.root","../data/sim/track/MCtrue.root")'
 ```
 
-[track](microTPCsimulation_AIinit.C) 写正常入射的 `../data/sim/track/events.root`。[template](microTPCsample_AIinit.C) 核对其中场图、气体、几何和 25 ns 分层元数据，层内均匀抽 z，输出 `../data/sim/template/tier0.root`。去掉 --z-uniform 用层中心。MCtrue 已迁至 [analysis/sim/diagnostics/MCtrue.C](../analysis/sim/diagnostics/MCtrue.C)，用初级电子真值做分层诊断。
+[track](microtpc_simulation_AIinit.C) 写正常入射的 `../data/sim/track/events.root`。[template](microtpc_sample_AIinit.C) 核对其中场图、气体、几何和 25 ns 分层元数据，层内均匀抽 z，输出 `../data/sim/template/tier0.root`。去掉 --z-uniform 用层中心。MCtrue 已迁至 [analysis/sim/diagnostics/MCtrue.C](../analysis/sim/diagnostics/MCtrue.C)，用初级电子真值做分层诊断。
 
-[库](../data/sim/samplelibrary_avalanche.root) 可用 RAW_SAMPLE_LIBRARY 指定。10×10 个 region 共 83,939 条，ne>0，八路原极性电流，0.5 ns × 1400，单位 fC/ns。每电子一次随机抽取，按相位映射、分数时移并叠加，一阶 τ=50 ns 整形后每 25 ns 采一次，共 28 点，单位 fC。ADC 前按双精度累加，写原电流时转 float。
+[500 V 规范库](../data/sim/sample_library_dlc560_500v.root) 可用 `RAW_SAMPLE_LIBRARY` 指定（250 V 规范库为 `../data/sim/sample_library_dlc560_250v.root`，可用 `RAW_SAMPLE_LIBRARY_250` 指定）。10×10 个 region（`t_region_<ix>_<iy>`），位置单位 `mm`，八路原极性电流（`vec_sig_*`），0.5 ns × 1400，单位 fC/ns。每电子一次随机抽取，按相位映射、分数时移并叠加，一阶 τ=50 ns 整形后每 25 ns 采一次，共 28 点，单位 fC。ADC 前按双精度累加，写原电流时转 float。
 
 ```bash
 export ROOT_INCLUDE_PATH="$GARFIELD_INSTALL/include:${ROOT_INCLUDE_PATH:-}"
-root -l -b -q 'macro/AvalancheLibrary_AIinit.C(0.06,0.06,0.04)'
-root -l -b -q 'macro/RawSample_AIinit.C(0,0,42)'
+root -l -b -q 'macro/avalanche_library_AIinit.C(0.60,0.60,0.40)'
+root -l -b -q 'macro/raw_sample_AIinit.C(0,0,42)'
 root -l -b -q '../analysis/common/StripCurrentShape_AIinit.C()'
 ```
 
-依次查询坐标与条距（cm）、抽取一条、整形单位电荷脉冲。编译程序直接包含 `macro/` 下的抽库宏；全库均值已迁至 [analysis/sim/build_template/sampleLibraryMeanWaveforms.C](../analysis/sim/build_template/sampleLibraryMeanWaveforms.C)。
+依次查询坐标与条距（mm）、抽取一条、整形单位电荷脉冲。编译程序直接包含 `macro/` 下的抽库宏；全库均值已迁至 [analysis/sim/build_template/sampleLibraryMeanWaveforms.C](../analysis/sim/build_template/sampleLibraryMeanWaveforms.C)。
 
 ## 250 V 漂移场
 
@@ -33,11 +33,11 @@ build/track config/track_drift250_AIinit.json
 build/template --z-uniform config/template_drift250_AIinit.json ../data/sim/track_drift250/events.root 0
 ```
 
-250 V 库待提供。未设置变量时只查 ../data/sim/samplelibrary_avalanche_drift250.root。要求同格式、同时间轴和格点，且 TNamed field_file 的文件名为 dlc560_drift250.txt。无标签的既有标准库仅供 dlc560.txt。不得改标签冒用。配置沿用 X0 Y20°，层界由此场下的 track 计算。
+250 V 库默认位于 `../data/sim/sample_library_dlc560_250v.root`（亦可用 `RAW_SAMPLE_LIBRARY_250` 指定），要求同格式、同时间轴和 `mm` 格点，且 `TNamed field_file` 的文件名为 `dlc560_drift250.txt`，严禁与 500 V 库混用。配置沿用 X0 Y20°，层界由此场下的 track 计算。
 
 ## 雪崩与模板
 
-[雪崩入口](microTPC_raw_AIinit.C) 用 microTPC5mmsmall_dlc 的场图、网格、气体、八路权重场及根目录离子迁移率表。单次示例为 `build/microTPC_raw_AIinit --run-id 0 --events 1 --output ../data/sim/test.root`。250 V 另加 `--field-file dlc560_drift250.txt`。原雪崩非确定性，保留现有分片。已备齐同场 avalanche0.root 至 avalanche999.root、每片 100 条时，可用 `root -l -b -q 'macro/buildSampleLibrary_AIinit.C("../data/sim/avalanche/dlc560_raw_0p5ns","../data/sim/rebuilt.root")'` 新建库。源 tree 和 tree3 按 event 对齐，|z0−0.01 cm|≤10⁻⁶ cm，格内按原 event 排序。
+[雪崩入口](microtpc_raw_AIinit.C) 用 microTPC5mmsmall_dlc 的场图、网格、气体、八路权重场及根目录离子迁移率表，输出规范化的 `mm` 单位三棵树（`t_wave`/`t_avalanche`/`t_init`）。单次示例为 `build/microtpc_raw_AIinit --run-id 0 --events 1 --output ../data/sim/test.root`，250 V 另加 `--field-file dlc560_drift250.txt`。历史 `cm` 单位分片可用 `macro/convert_raw_avalanche_shards_AIinit.C` 无损另存为 `mm` 单位规范分片；备齐 1000 片后用 `root -l -b -q 'macro/build_sample_library_AIinit.C("../data/sim/avalanche/dlc560_500v_raw_mm","../data/sim/sample_library_dlc560_500v.root")'` 建库（要求 `|z0 − 0.10 mm| ≤ 10⁻⁵ mm`）。
 
 ## 逐条电流矩阵与标定
 

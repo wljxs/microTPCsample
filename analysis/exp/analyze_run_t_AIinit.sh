@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 参数：run [step] [config_path] [result_subdir]
-# 默认 run=338，step 可选：tracker|delay|nnls|align|track|plot|pathseg|map（留空则按配置顺序执行启用脚本）
+# 默认 run=338，step 可选：tracker|delay|nnls|align|track|plot|pathseg（留空则按配置顺序执行启用脚本）
 # 默认按配置所属方法子目录分目录存放结果（如 M0/338t、M1/338t、aiinit2/338t），避免不同方法互相覆盖；
 # 单步 tracker→delay→nnls/pathseg→align→track→plot 共用同一输出目录，支持连续单步执行。
 set -euo pipefail
 
 usage() {
-    echo "用法：bash $0 [run_id，默认338] [tracker|delay|nnls|align|track|plot|pathseg|map] [配置文件路径，可选] [结果子目录，可选]" >&2
+    echo "用法：bash $0 [run_id，默认338] [tracker|delay|nnls|align|track|plot|pathseg] [配置文件路径，可选] [结果子目录，可选]" >&2
 }
 
 run="${1:-338}"
@@ -41,9 +41,6 @@ case "$step" in
         ;;
     pathseg)
         script_args=(PathSegmentNNLS_AIinit)
-        ;;
-    map)
-        script_args=(TrackGuidedMAPNNLS_AIinit)
         ;;
     *)
         usage

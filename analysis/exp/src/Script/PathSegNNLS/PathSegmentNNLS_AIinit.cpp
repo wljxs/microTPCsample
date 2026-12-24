@@ -53,17 +53,6 @@ struct PathSegParams {
   int progressInterval = 1000;
 };
 
-struct TrackLine {
-  double mid = 0.;
-  double slope = 0.;
-  bool valid = false;
-};
-
-struct LayerReco {
-  std::array<double, kNLayers> posMm{};
-  std::array<double, kNLayers> charge{};
-};
-
 struct StripWave {
   int stripID = 0;
   double positionMm = 0.;
@@ -84,11 +73,9 @@ PathSegParams LoadPathSegParams(const json& merged) {
   p.shaperTauNs = merged.value("shaperTauNs", p.shaperTauNs);
   p.centroidWeightMode = merged.value("centroidWeightMode", p.centroidWeightMode);
   p.saturationAmp = merged.value("saturationAmp", p.saturationAmp);
-  if (merged.contains("saturatedFitPoint") && merged["saturatedFitPoint"].is_array() &&
-      merged["saturatedFitPoint"].size() == 2) {
-    p.saturatedFitPoint[0] = merged["saturatedFitPoint"][0].get<int>();
-    p.saturatedFitPoint[1] = merged["saturatedFitPoint"][1].get<int>();
-  }
+  const auto satPts = DeconvInit::LoadOptionalFitPointPair(merged, "saturatedFitPoint");
+  p.saturatedFitPoint[0] = satPts[0];
+  p.saturatedFitPoint[1] = satPts[1];
   p.pathSamples = merged.value("pathSamples", p.pathSamples);
   p.maxRounds = merged.value("maxRounds", p.maxRounds);
   p.damping = merged.value("damping", p.damping);
@@ -349,55 +336,13 @@ struct CrossingSubZTemplate {
   }
 };
 
-// 电荷加权最小二乘直线拟合（纯 WLS，不依赖外部协方差或 Tracker）。
-TrackLine FitWeightedLine(const std::vector<double>& dz, const std::array<double, kNLayers>& posMm,
-                          const std::array<double, kNLayers>& charge) {
-  TrackLine line;
-  double sw = 0., sz = 0., sp = 0., szz = 0., szp = 0.;
-  int nUsed = 0;
-  for (int l = 0; l < kNLayers; ++l) {
-    if (!std::isfinite(posMm[l]) || !(charge[l] > kTiny)) continue;
-    const double w = charge[l];
-    sw += w;
-    sz += w * dz[l];
-    sp += w * posMm[l];
-    szz += w * dz[l] * dz[l];
-    szp += w * dz[l] * posMm[l];
-    ++nUsed;
-  }
-  if (nUsed < 2 || !(sw > kTiny)) return line;
-  const double det = sw * szz - sz * sz;
-  if (!(std::fabs(det) > kTiny)) return line;
-  line.mid = (szz * sp - sz * szp) / det;
-  line.slope = (sw * szp - sz * sp) / det;
-  line.valid = std::isfinite(line.mid) && std::isfinite(line.slope);
-  return line;
-}
-
-TrackLine InitialLineFromCluster(const ClusterDeconv& cluster, const std::vector<double>& dz, double pitch) {
-  std::array<double, kNLayers> posMm{};
-  std::array<double, kNLayers> charge{};
-  posMm.fill(std::numeric_limits<double>::quiet_NaN());
-  charge.fill(0.);
-  if (static_cast<int>(cluster.pos.size()) != kNLayers || static_cast<int>(cluster.chargetier.size()) != kNLayers) {
-    return TrackLine{};
-  }
-  for (int l = 0; l < kNLayers; ++l) {
-    if (cluster.chargetier[l] > kTiny && std::isfinite(cluster.pos[l])) {
-      posMm[l] = cluster.pos[l] * pitch;
-      charge[l] = cluster.chargetier[l];
-    }
-  }
-  return FitWeightedLine(dz, posMm, charge);
-}
-
-LayerReco SolvePathSegmentNNLS(const CrossingSubZTemplate& table, int axis, const TrackLine& uLine,
-                               const TrackLine& vLine, const std::vector<StripWave>& rawStrips, double zRef,
-                               double pitchOrth, int pathSamples, bool signalWeight,
-                               std::vector<StripDeconvUpdate>* stripUpdates) {
-  LayerReco reco{};
-  reco.posMm.fill(std::numeric_limits<double>::quiet_NaN());
-  reco.charge.fill(0.);
+DeconvInit::LayerReco SolvePathSegmentNNLS(const CrossingSubZTemplate& table, int axis, const ClusterTrack& uTrack,
+                                           const ClusterTrack& vTrack, const std::vector<StripWave>& rawStrips,
+                                           double zRef, double pitchOrth, int pathSamples, bool signalWeight,
+                                           std::vector<StripDeconvUpdate>* stripUpdates) {
+  DeconvInit::LayerReco reco;
+  reco.posMm.assign(kNLayers, std::numeric_limits<double>::quiet_NaN());
+  reco.charge.assign(kNLayers, 0.);
   if (stripUpdates) stripUpdates->clear();
 
   double layerDenom[kNLayers]{};
@@ -420,8 +365,8 @@ LayerReco SolvePathSegmentNNLS(const CrossingSubZTemplate& table, int axis, cons
       const double zSpan = table.tierUpper[l] - zLow;
       for (int m = 0; m < pathSamples; ++m) {
         const double z = zLow + (m + 0.5) * zSpan / pathSamples;
-        const double u = uLine.mid + uLine.slope * (z - zRef);
-        const double v = vLine.mid + vLine.slope * (z - zRef);
+        const double u = uTrack.microTPCposition + uTrack.k * (z - zRef);
+        const double v = vTrack.microTPCposition + vTrack.k * (z - zRef);
         const double du = u - stripPosMm;
         if (!(std::fabs(du) < kDuHalfMm)) continue;
         const double dv = v - std::round(v / pitchOrth) * pitchOrth;
@@ -492,14 +437,15 @@ LayerReco SolvePathSegmentNNLS(const CrossingSubZTemplate& table, int axis, cons
 }
 
 // 两方向 Gauss-Seidel 阻尼盲迭代：全局 NNLS 提供初值，零读取 Tracker 真值。
-bool IterateClusterPair(const CrossingSubZTemplate& table, const std::vector<double>& dz, double zRef,
+bool IterateClusterPair(const CrossingSubZTemplate& table, const std::vector<double>& zVec, double zRef,
                         const double (&pitch)[kDirections], const PathSegParams& params, bool signalWeight,
                         const ClusterDeconv* pairClusters[kDirections],
-                        const std::vector<StripWave> (&rawStrips)[kDirections], TrackLine (&finalLine)[kDirections]) {
+                        const std::vector<StripWave> (&rawStrips)[kDirections],
+                        ClusterTrack (&finalTrack)[kDirections]) {
   for (int d = 0; d < kDirections; ++d) {
-    finalLine[d] = InitialLineFromCluster(*pairClusters[d], dz, pitch[d]);
+    finalTrack[d] = DeconvInit::FitClusterChargeWeightedTrack(*pairClusters[d], zVec, zRef, pitch[d]);
   }
-  if (!finalLine[0].valid || !finalLine[1].valid) return false;
+  if (!finalTrack[0].isValid || !finalTrack[1].isValid) return false;
 
   bool converged = false;
   for (int round = 0; round < params.maxRounds; ++round) {
@@ -507,18 +453,19 @@ bool IterateClusterPair(const CrossingSubZTemplate& table, const std::vector<dou
     double maxStepMid = 0.;
     double maxStepSlope = 0.;
     for (int d = 0; d < kDirections; ++d) {
-      const LayerReco candReco =
-          SolvePathSegmentNNLS(table, d, finalLine[d], finalLine[1 - d], rawStrips[d], zRef, pitch[1 - d],
+      const DeconvInit::LayerReco candReco =
+          SolvePathSegmentNNLS(table, d, finalTrack[d], finalTrack[1 - d], rawStrips[d], zRef, pitch[1 - d],
                                params.pathSamples, signalWeight, nullptr);
-      const TrackLine cand = FitWeightedLine(dz, candReco.posMm, candReco.charge);
-      if (!cand.valid) {
+      const ClusterTrack cand = DeconvInit::FitChargeWeightedTrack(candReco.posMm, candReco.charge, zVec, zRef);
+      if (!cand.isValid) {
         bothValid = false;
         continue;
       }
-      const double dMid = params.damping * (cand.mid - finalLine[d].mid);
-      const double dSlope = params.damping * (cand.slope - finalLine[d].slope);
-      finalLine[d].mid += dMid;
-      finalLine[d].slope += dSlope;
+      const double dMid = params.damping * (cand.microTPCposition - finalTrack[d].microTPCposition);
+      const double dSlope = params.damping * (cand.k - finalTrack[d].k);
+      finalTrack[d].microTPCposition += dMid;
+      finalTrack[d].k += dSlope;
+      finalTrack[d].b = finalTrack[d].microTPCposition - finalTrack[d].k * zRef;
       maxStepMid = std::max(maxStepMid, std::fabs(dMid));
       maxStepSlope = std::max(maxStepSlope, std::fabs(dSlope));
     }
@@ -530,9 +477,9 @@ bool IterateClusterPair(const CrossingSubZTemplate& table, const std::vector<dou
   return converged;
 }
 
-void ApplyClusterPathUpdate(ClusterDeconv& cluster, std::vector<StripHitDeconv>& allStrips, const LayerReco& reco,
-                            const std::vector<StripDeconvUpdate>& updates, double pitchAxis, const DeconvCuts& cuts,
-                            int clusterMaxSize) {
+void ApplyClusterPathUpdate(ClusterDeconv& cluster, std::vector<StripHitDeconv>& allStrips,
+                            const DeconvInit::LayerReco& reco, const std::vector<StripDeconvUpdate>& updates,
+                            double pitchAxis, const DeconvCuts& cuts, int clusterMaxSize) {
   for (const int stripIdx : cluster.stripHitIndices) {
     if (stripIdx < 0 || stripIdx >= static_cast<int>(allStrips.size())) continue;
     auto& strip = allStrips[stripIdx];
@@ -643,9 +590,6 @@ bool PathSegmentNNLS_AIinit::Execute() {
             << static_cast<int>(std::llround(table.binWidthMm * 1000.0)) << " um), n=1 tau=" << p.shaperTauNs
             << " ns, mode=" << p.centroidWeightMode << ", fit_point=[" << cfg.cuts.fit_point[0] << ", "
             << cfg.cuts.fit_point[1] << "]\n";
-
-  std::vector<double> dz = cfg.cuts.z_vec;
-  for (double& z : dz) z -= cfg.cuts.z_ref_position;
 
   const auto& deconvs = DetectorFactory::GetInstance().GetDetectorsByRole(Detector::Role::DeConv);
   std::map<int, std::map<int, std::vector<float>>> pedestal;
@@ -816,18 +760,19 @@ bool PathSegmentNNLS_AIinit::Execute() {
         // 3a. 主配对（两方向能量最大有效簇）联合迭代并双向更新
         {
           const ClusterDeconv* pairPtr[kDirections] = {&initialBest[0], &initialBest[1]};
-          TrackLine finalLine[kDirections];
+          ClusterTrack finalTrack[kDirections];
           ++pathTotalPairs;
-          if (IterateClusterPair(table, dz, cfg.cuts.z_ref_position, cfg.cuts.pitchwidth, p, signalWeight, pairPtr,
-                                 rawStrips, finalLine)) {
+          if (IterateClusterPair(table, cfg.cuts.z_vec, cfg.cuts.z_ref_position, cfg.cuts.pitchwidth, p, signalWeight,
+                                 pairPtr, rawStrips, finalTrack)) {
             ++pathConvergedPairs;
           }
-          if (finalLine[0].valid && finalLine[1].valid) {
+          if (finalTrack[0].isValid && finalTrack[1].isValid) {
             for (int d = 0; d < kDirections; ++d) {
               std::vector<StripDeconvUpdate> updates;
-              const LayerReco reco =
-                  SolvePathSegmentNNLS(table, d, finalLine[d], finalLine[1 - d], rawStrips[d], cfg.cuts.z_ref_position,
-                                       cfg.cuts.pitchwidth[1 - d], p.pathSamples, signalWeight, &updates);
+              const DeconvInit::LayerReco reco =
+                  SolvePathSegmentNNLS(table, d, finalTrack[d], finalTrack[1 - d], rawStrips[d],
+                                       cfg.cuts.z_ref_position, cfg.cuts.pitchwidth[1 - d], p.pathSamples,
+                                       signalWeight, &updates);
               ApplyClusterPathUpdate(clusters[d][bestValid[d]], strips[d], reco, updates, cfg.cuts.pitchwidth[d],
                                      cfg.cuts, p.clusterMaxSize);
             }
@@ -840,17 +785,18 @@ bool PathSegmentNNLS_AIinit::Execute() {
             const ClusterDeconv* pairPtr[kDirections]{};
             pairPtr[d] = &clusters[d][ci];
             pairPtr[1 - d] = &initialBest[1 - d];
-            TrackLine finalLine[kDirections];
+            ClusterTrack finalTrack[kDirections];
             ++pathTotalPairs;
-            if (IterateClusterPair(table, dz, cfg.cuts.z_ref_position, cfg.cuts.pitchwidth, p, signalWeight, pairPtr,
-                                   rawStrips, finalLine)) {
+            if (IterateClusterPair(table, cfg.cuts.z_vec, cfg.cuts.z_ref_position, cfg.cuts.pitchwidth, p, signalWeight,
+                                   pairPtr, rawStrips, finalTrack)) {
               ++pathConvergedPairs;
             }
-            if (finalLine[0].valid && finalLine[1].valid) {
+            if (finalTrack[0].isValid && finalTrack[1].isValid) {
               std::vector<StripDeconvUpdate> updates;
-              const LayerReco reco =
-                  SolvePathSegmentNNLS(table, d, finalLine[d], finalLine[1 - d], rawStrips[d], cfg.cuts.z_ref_position,
-                                       cfg.cuts.pitchwidth[1 - d], p.pathSamples, signalWeight, &updates);
+              const DeconvInit::LayerReco reco =
+                  SolvePathSegmentNNLS(table, d, finalTrack[d], finalTrack[1 - d], rawStrips[d],
+                                       cfg.cuts.z_ref_position, cfg.cuts.pitchwidth[1 - d], p.pathSamples,
+                                       signalWeight, &updates);
               ApplyClusterPathUpdate(clusters[d][ci], strips[d], reco, updates, cfg.cuts.pitchwidth[d], cfg.cuts,
                                      p.clusterMaxSize);
             }
@@ -860,17 +806,8 @@ bool PathSegmentNNLS_AIinit::Execute() {
 
       // 4. 按 DeconvNNLSScript_AIinit 同格式写入 DeconvTree_Normal
       for (int type = 0; type < kDirections; ++type) {
-        for (const auto& cluster : clusters[type]) {
-          ++clusterAll[type];
-          clusterDeconvs.push_back(cluster);
-          ++clusternum[type];
-          for (const int stripIndex : cluster.stripHitIndices) {
-            if (stripIndex >= 0 && stripIndex < static_cast<int>(strips[type].size())) {
-              stripHitDeconvs.push_back(strips[type][stripIndex]);
-            }
-          }
-          if (cluster.isValid) ++clusterValid[type];
-        }
+        DeconvInit::AppendClusterCandidates(strips[type], clusters[type], type, stripHitDeconvs, clusterDeconvs,
+                                            clusternum, clusterValid, clusterAll);
       }
       deconvTree.Fill();
     }
@@ -879,29 +816,8 @@ bool PathSegmentNNLS_AIinit::Execute() {
   deconvTree.Write();
   deconvTree.SetDirectory(nullptr);
 
-  for (int type = 0; type < kDirections; ++type) {
-    TH1D hPedestal(type ? "h_pedestal_type1" : "h_pedestal_type0", "Pedestal RMS;strip ID;ADC", DeconvInit::kStrips, .5,
-                   DeconvInit::kStrips + 0.5);
-    const auto pedestalIt = pedestal.find(dutID);
-    if (pedestalIt != pedestal.end()) {
-      for (int strip = 0; strip < DeconvInit::kStrips && strip < static_cast<int>(pedestalIt->second[type].size());
-           ++strip) {
-        hPedestal.SetBinContent(strip + 1, pedestalIt->second[type][strip]);
-      }
-    }
-    hPedestal.Write();
-
-    const char direction = type == 0 ? 'X' : 'Y';
-    TGraph meanWaveform(cfg.cuts.fit_point[type]);
-    meanWaveform.SetName(Form("meanWaveform%c", direction));
-    meanWaveform.SetTitle(Form("%c accepted delay-corrected mean waveform;time [ns];mean ADC", direction));
-    for (int sample = 0; sample < cfg.cuts.fit_point[type]; ++sample) {
-      meanWaveform.SetPoint(sample, sample * cfg.electronicsSampleInterval,
-                            meanWaveformCount[type] > 0 ? waveformSum[type][sample] / meanWaveformCount[type] : 0.);
-    }
-    meanWaveform.Write();
-    TParameter<Long64_t>(Form("meanWaveformCount%c", direction), meanWaveformCount[type]).Write();
-  }
+  DeconvInit::WriteDeconvCommonDiagnostics(pedestal, dutID, cfg.cuts.fit_point, cfg.electronicsSampleInterval,
+                                           waveformSum, meanWaveformCount);
   TNamed("deconvMethod", "PathSegmentNNLS").Write();
   TNamed("centroidWeightMode", p.centroidWeightMode.c_str()).Write();
   TParameter<double>("shaperTauNs", p.shaperTauNs).Write();
@@ -910,9 +826,6 @@ bool PathSegmentNNLS_AIinit::Execute() {
   TParameter<int>("saturatedFitPointY", p.saturatedFitPoint[1]).Write();
   TParameter<Long64_t>("pathTotalPairs", pathTotalPairs).Write();
   TParameter<Long64_t>("pathConvergedPairs", pathConvergedPairs).Write();
-  TNamed("rnormDefinition", "||Aq-b||_2/||b||_2").Write();
-  TNamed("timeUnit", "ns").Write();
-  TNamed("waveformUnit", "ADC").Write();
   fDeconv.Close();
 
   std::cout << "PathSegmentNNLS_AIinit candidates: " << deconvFile << '\n';

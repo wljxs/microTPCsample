@@ -1,24 +1,24 @@
 {
-  "outputDir": "../data/sim/track_drift250",
-  "totalTime": 700.0,
+  "output_dir": "../data/sim/track_drift250",
+  "total_time": 700.0,
   "simulation": {
-    "runid": 4,
-    "nEvents": 2,
-    "detectorDir": "microTPC5mmsmall_dlc",
-    "gasFile": "ar_45_cf4_40_co2_15100-100000.gas",
-    "fieldFile": "dlc560_drift250.txt",
+    "run_id": 4,
+    "n_events": 2,
+    "detector_dir": "microTPC5mmsmall_dlc",
+    "gas_file": "ar_45_cf4_40_co2_15100-100000.gas",
+    "field_file": "dlc560_drift250.txt",
     "theta": 20.0,
     "phi": 90.0,
     "seed": 42,
     "mode": "uniform",
-    "deltaElectron": false,
-    "sampleInterval": 0.5,
-    "pitch": 0.04,
-    "gap": 0.5
+    "use_delta_electron": false,
+    "sample_interval": 0.5,
+    "pitch": 0.4,
+    "gap": 5.0
   },
   "electronics": {
     "n": 1,
     "tau": 50.0,
-    "sampleInterval": 25.0
+    "sample_interval": 25.0
   }
 }

@@ -63,26 +63,13 @@ bool LoadCsvSquareSubmatrix(const std::string& path, int dim, Eigen::MatrixXd& o
   return out.allFinite();
 }
 
-std::array<int, DeconvInit::kDirections> LoadOptionalFitPointPair(const json& merged, const char* key) {
-  std::array<int, DeconvInit::kDirections> out{0, 0};
-  if (!merged.contains(key)) return out;
-  const auto& v = merged.at(key);
-  if (v.is_number_integer()) {
-    const int n = v.get<int>();
-    out = {n, n};
-  } else if (v.is_array() && v.size() == 2) {
-    out = {v[0].get<int>(), v[1].get<int>()};
-  }
-  return out;
-}
-
 }  // namespace
 
 bool DeconvNNLSScript_AIinit::Validate() const {
   const auto cfg = DeconvInit::LoadCommonConfig(GetConfig(), m_scriptConfig);
   const int clusterMaxSize = cfg.merged.value("clusterMaxSize", 10);
   const double saturatedAmpThreshold = cfg.merged.value("saturatedAmpThreshold", 0.0);
-  const auto saturatedFitPoint = LoadOptionalFitPointPair(cfg.merged, "saturatedFitPoint");
+  const auto saturatedFitPoint = DeconvInit::LoadOptionalFitPointPair(cfg.merged, "saturatedFitPoint");
   if (!(cfg.waveformScale > 0.) || !(cfg.electronicsSampleInterval > 0.) || clusterMaxSize < 0 ||
       cfg.cuts.fit_point[0] <= 0 || cfg.cuts.fit_point[1] <= 0 || saturatedAmpThreshold < 0. ||
       saturatedFitPoint[0] < 0 || saturatedFitPoint[1] < 0) {
@@ -98,7 +85,7 @@ void DeconvNNLSScript_AIinit::Print() const {
   const std::string covY = cfg.merged.value("waveformCovFileY", std::string());
   const bool covAddPed = cfg.merged.value("covAddPedestal", true);
   const double saturatedAmpThreshold = cfg.merged.value("saturatedAmpThreshold", 0.0);
-  const auto saturatedFitPoint = LoadOptionalFitPointPair(cfg.merged, "saturatedFitPoint");
+  const auto saturatedFitPoint = DeconvInit::LoadOptionalFitPointPair(cfg.merged, "saturatedFitPoint");
   std::cout << "  DeconvNNLSScript_AIinit Configuration:\n"
             << "  Track file: " << DeconvInit::ResolveTrackPath(GetOutputDir(), cfg.trackFile) << '\n'
             << "  Matrix: " << cfg.matrixFile << '\n'
@@ -136,7 +123,7 @@ bool DeconvNNLSScript_AIinit::Execute() {
   const int clusterMaxSize = cfg.merged.value("clusterMaxSize", 10);
   const int progressInterval = cfg.merged.value("progressInterval", 1000);
   const double saturatedAmpThreshold = cfg.merged.value("saturatedAmpThreshold", 0.0);
-  const auto saturatedFitPoint = LoadOptionalFitPointPair(cfg.merged, "saturatedFitPoint");
+  const auto saturatedFitPoint = DeconvInit::LoadOptionalFitPointPair(cfg.merged, "saturatedFitPoint");
 
   const std::string trackPath = DeconvInit::ResolveTrackPath(GetOutputDir(), cfg.trackFile);
   TFile trackFile(trackPath.c_str(), "READ");
@@ -348,17 +335,8 @@ bool DeconvNNLSScript_AIinit::Execute() {
             }
           }
         }
-        for (const auto& cluster : clusters) {
-          ++clusterAll[type];
-          clusterDeconvs.push_back(cluster);
-          ++clusternum[type];
-          for (const int stripIndex : cluster.stripHitIndices) {
-            if (stripIndex >= 0 && stripIndex < static_cast<int>(strips[type].size())) {
-              stripHitDeconvs.push_back(strips[type][stripIndex]);
-            }
-          }
-          if (cluster.isValid) ++clusterValid[type];
-        }
+        DeconvInit::AppendClusterCandidates(strips[type], clusters, type, stripHitDeconvs, clusterDeconvs, clusternum,
+                                            clusterValid, clusterAll);
       }
       deconvTree.Fill();
     }
@@ -367,28 +345,10 @@ bool DeconvNNLSScript_AIinit::Execute() {
   deconvTree.Write();
   deconvTree.SetDirectory(nullptr);
 
+  DeconvInit::WriteDeconvCommonDiagnostics(pedestal, dutID, cfg.cuts.fit_point, cfg.electronicsSampleInterval,
+                                           waveformSum, waveformAccepted);
   for (int type = 0; type < 2; ++type) {
-    TH1D hPedestal(type ? "h_pedestal_type1" : "h_pedestal_type0", "Pedestal RMS;strip ID;ADC", DeconvInit::kStrips, .5,
-                   DeconvInit::kStrips + 0.5);
-    const auto pedestalIt = pedestal.find(dutID);
-    if (pedestalIt != pedestal.end()) {
-      for (int strip = 0; strip < DeconvInit::kStrips && strip < static_cast<int>(pedestalIt->second[type].size());
-           ++strip) {
-        hPedestal.SetBinContent(strip + 1, pedestalIt->second[type][strip]);
-      }
-    }
-    hPedestal.Write();
-
     const char direction = type == 0 ? 'X' : 'Y';
-    TGraph meanWaveform(cfg.cuts.fit_point[type]);
-    meanWaveform.SetName(Form("meanWaveform%c", direction));
-    meanWaveform.SetTitle(Form("%c accepted delay-corrected mean waveform;time [ns];mean ADC", direction));
-    for (int sample = 0; sample < cfg.cuts.fit_point[type]; ++sample) {
-      meanWaveform.SetPoint(sample, sample * cfg.electronicsSampleInterval,
-                            waveformAccepted[type] > 0 ? waveformSum[type][sample] / waveformAccepted[type] : 0.);
-    }
-    meanWaveform.Write();
-    TParameter<Long64_t>(Form("meanWaveformCount%c", direction), waveformAccepted[type]).Write();
     TParameter<Long64_t>(Form("saturatedTotal%c", direction), saturatedTotal[type]).Write();
     TParameter<Long64_t>(Form("saturatedAccepted%c", direction), saturatedAccepted[type]).Write();
     TParameter<int>(Form("saturatedFitPoint%c", direction),
@@ -396,9 +356,6 @@ bool DeconvNNLSScript_AIinit::Execute() {
         .Write();
   }
   TParameter<double>("saturatedAmpThreshold", saturatedAmpThreshold).Write();
-  TNamed("rnormDefinition", "||Aq-b||_2/||b||_2").Write();
-  TNamed("timeUnit", "ns").Write();
-  TNamed("waveformUnit", "ADC").Write();
   fDeconv.Close();
 
   std::cout << "DeconvNNLSScript_AIinit candidates: " << deconvFile << '\n';
