@@ -148,7 +148,7 @@
     }
   ],
   "deconvCommon": {
-    "matrixFile": "../../../data/template/matrix_drift500_uniform_total_AIinit.root",
+    "matrixFile": "../../../../data/template/matrix_drift500_uniform_total_AIinit.root",
     "delayMapFile": "DeconvDelay_t0.root",
     "deconvFile": "DeConvInfo.root",
     "alignedFile": "DeconvAligned_t0.root",
@@ -208,7 +208,7 @@
       "type": "PathSegmentNNLS_AIinit",
       "enabled": true,
       "config": {
-        "crossingTemplateFile": "../../../data/template/raw_current_40um_AIinit.root",
+        "crossingTemplateFile": "../../../../data/template/raw_current_40um_AIinit.root",
         "shaperTauNs": 43.36,
         "centroidWeightMode": "linear",
         "pathSamples": 20,

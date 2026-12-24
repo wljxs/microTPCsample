@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(simulation_dlc560_raw_AIinit LANGUAGES CXX)
+project(microtpc_simulation LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,7 +19,8 @@ foreach(program template track)
 endforeach()
 
 foreach(program microTPCsimulationtime microTPCsimulationxray microTPC_xray_AIinit experiment gas)
-    add_executable(${program} ${program}.C)
+    add_executable(${program} tools/${program}.C)
+    target_include_directories(${program} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(${program} PRIVATE ROOT::RIO ROOT::Tree)
     if(NOT program STREQUAL "microTPCsimulationtime")
         target_link_libraries(${program} PRIVATE Garfield::Garfield Garfield::GarfieldRandom)

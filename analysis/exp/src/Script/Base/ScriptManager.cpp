@@ -6,6 +6,19 @@
 #include <iostream>
 #include <stdexcept>
 
+namespace {
+// 统一解析配置中的相对路径：优先相对配置文件所在目录，若不存在则回退到当前工作目录（兼容旧配置）。
+std::string ResolveConfigPath(const std::filesystem::path& configDir, const std::string& rawPath) {
+    if (rawPath.empty()) return rawPath;
+    std::filesystem::path src(rawPath);
+    if (src.is_absolute()) return src.lexically_normal().string();
+    std::filesystem::path fromConfig = (configDir / src).lexically_normal();
+    if (std::filesystem::exists(fromConfig)) return fromConfig.string();
+    if (std::filesystem::exists(src)) return src.lexically_normal().string();
+    return fromConfig.string();
+}
+}  // namespace
+
 ScriptManager::ScriptManager(const std::string& configFile, const std::string& rawDir,
                              const std::string& resultDir, const std::string& runID)
     : m_configFile(configFile), m_rawDir(rawDir), m_resultDir(resultDir), m_runID(runID) {
@@ -25,6 +38,28 @@ bool ScriptManager::Initialize(const std::string& scriptType) {
         return false;
     }
     in >> m_config;
+
+    // 统一将 deconvCommon 与 scripts[*].config 中的外部文件路径解析为规范路径（优先相对配置文件目录）
+    const std::filesystem::path configDir = std::filesystem::path(m_configFile).parent_path();
+    auto resolveJsonPathKey = [&](json& obj, const char* key) {
+        if (obj.is_object() && obj.contains(key) && obj[key].is_string()) {
+            const std::string val = obj[key].get<std::string>();
+            if (!val.empty()) obj[key] = ResolveConfigPath(configDir, val);
+        }
+    };
+    if (m_config.contains("deconvCommon")) {
+        resolveJsonPathKey(m_config["deconvCommon"], "matrixFile");
+        resolveJsonPathKey(m_config["deconvCommon"], "covMatrixFile");
+    }
+    if (m_config.contains("scripts") && m_config["scripts"].is_array()) {
+        for (auto& scriptCfg : m_config["scripts"]) {
+            if (scriptCfg.is_object() && scriptCfg.contains("config")) {
+                resolveJsonPathKey(scriptCfg["config"], "matrixFile");
+                resolveJsonPathKey(scriptCfg["config"], "crossingTemplateFile");
+                resolveJsonPathKey(scriptCfg["config"], "covMatrixFile");
+            }
+        }
+    }
 
     if (!m_config.contains("detectors")) {
         std::cerr << "No detectors in config" << std::endl;
@@ -63,9 +98,7 @@ bool ScriptManager::Initialize(const std::string& scriptType) {
     // 构造原始数据文件路径
     std::string rawFile = m_rawDir + "/run" + m_runID + ".root";
     if (m_config.contains("rawFile")) {
-        std::filesystem::path source = m_config.at("rawFile").get<std::string>();
-        if (source.is_relative()) source = std::filesystem::path(m_configFile).parent_path() / source;
-        rawFile = source.lexically_normal().string();
+        rawFile = ResolveConfigPath(configDir, m_config.at("rawFile").get<std::string>());
     }
 
     std::cout << "Config file: " << m_configFile << std::endl;
@@ -83,9 +116,7 @@ bool ScriptManager::Initialize(const std::string& scriptType) {
               << std::endl;
     std::string geometryMapFile;
     if (m_config.contains("geometryMapFile")) {
-        std::filesystem::path source = m_config.at("geometryMapFile").get<std::string>();
-        if (source.is_relative()) source = std::filesystem::path(m_configFile).parent_path() / source;
-        geometryMapFile = source.lexically_normal().string();
+        geometryMapFile = ResolveConfigPath(configDir, m_config.at("geometryMapFile").get<std::string>());
     }
     m_parser = std::make_shared<RawDataParser>(rawFile, useRawStripMapping, geometryMapFile);
     if (!m_parser->Initialize()) {

@@ -1,6 +1,6 @@
 # DLC560 原始电流模拟
 
-在本目录执行，路径相对本目录。C++17、CMake、ROOT、Garfield++（含 GarfieldRandom）、OpenMP、nlohmann/json。先加载 ROOT 和 Garfield++ 环境。程序源码放根目录，ROOT 宏及校验工具放 [macro](macro/)。运行前选新输出路径。
+在本目录执行，路径相对本目录。C++17、CMake、ROOT、Garfield++（含 GarfieldRandom）、OpenMP、nlohmann/json。先加载 ROOT 和 Garfield++ 环境。当前 0.5 ns 主流程源码（`microTPC_raw_AIinit.C`、`microTPCsample_AIinit.C`、`microTPCsimulation_AIinit.C` 与 `Config.h`）放根目录，辅助与历史 5 ns 工具源码放 [tools](tools/)，ROOT 宏及抽库工具放 [macro](macro/)。运行前选新输出路径。
 
 ## 从现有库取两条径迹和两个单电子
 
@@ -61,7 +61,7 @@ set -o pipefail
 root -l -b -q '../analysis/sim/diagnostics/verify_AIinit.C("DIR","tracks")' 2>DIR/tracks_diagnostics.txt | root -l -b -q '../analysis/sim/diagnostics/summary_AIinit.C("DIR","tracks")' >DIR/tracks_summary.txt
 ```
 
-## 其他入口和参考配置
+## 其他入口和参考配置（源码位于 [tools/](tools/)）
 
 - [原始配置](config/reference/original/) 与 [DLC560 配置](config/reference/dlc560/) 保留旧条件和注释，路径从本目录解析。5 ns、矩形库、分析配置和分片参数仅供对应格式参考。当前 0.5 ns 使用 config 根目录四个示例。
 - `build/experiment config/reference/original/experiment_apv25.jsonc` 生成实验分层元数据，另有 experiment_apv25_250v.jsonc。两者使用 microTPC5mmone 的 field.txt 或 field250.txt。

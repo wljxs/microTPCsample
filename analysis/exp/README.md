@@ -31,6 +31,7 @@ root -l -b -q 'analysis/exp/macro/build_exp_matrix_AIinit.C("data/sim/raw_adc_fu
 
 - `config/M0/{250,500}/`、`config/M1/{250,500}/`、`config/fitpoint/`：来自 `analysis_t_AIinit4`（默认 `trackFitMethod = "wls"`）。
 - `config/aiinit2/`：来自 `analysis_t_AIinit2` 的 `config334_t.json`、`config338_t.json`（已显式设置 `"trackFitMethod": "cov"` 以复现原口径）。
+- 配置文件中的相对路径（`rawFile`、`geometryMapFile`、`matrixFile`、`crossingTemplateFile`、`covMatrixFile`）统一由 `ScriptManager` 优先按**配置文件所在目录**解析（并兼容回退到当前工作目录）。
 
 ## 最短复跑命令
 

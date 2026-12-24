@@ -148,7 +148,7 @@
     }
   ],
   "deconvCommon": {
-    "matrixFile": "../../../data/template/RegressedMatrix9_AIinit.root",
+    "matrixFile": "../../../../../data/template/RegressedMatrix9_AIinit.root",
     "delayMapFile": "DeconvDelay_t0.root",
     "deconvFile": "DeConvInfo.root",
     "alignedFile": "DeconvAligned_t0.root",
