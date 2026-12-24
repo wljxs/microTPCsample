@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(BeamAnalysisT LANGUAGES CXX)
+project(MicroTPCExp LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,48 +8,39 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(ROOT REQUIRED)
 find_package(Eigen3 REQUIRED NO_MODULE)
 
-# run334_t/run338_t：Tracker 径迹重建和逐条 NNLS 共用几何、波形和 ROOT 数据模型。
-set(SOURCES
-    src/Event/DetectorFrame.cpp
-    src/Detector/Detector.cpp
-    src/Detector/Planar.cpp
-    src/Detector/DetectorFactory.cpp
-    src/Algorithm/AlgorithmFactory.cpp
-    src/Algorithm/algorithms/WaveformProcessor.cpp
-    src/Algorithm/algorithms/ClusterBuilder.cpp
-    src/Algorithm/algorithms/ClusterReconstructor.cpp
-    src/Algorithm/AnalysisUtils.cpp
-    src/Algorithm/AnalysisPlotUtils.cpp
-    src/Algorithm/Deconvolution/DeconvInit_AIinit.cpp
-    src/Algorithm/Deconvolution/DeconvAlignment_AIinit.cpp
-    src/Algorithm/WaveformAnalysis.cpp
-    src/Script/Base/RawDataParser.cpp
-    src/Script/Base/ScriptFactory.cpp
-    src/Script/Base/ScriptManager.cpp
-    src/Script/TrackAnalysisScript.cpp
-    src/Script/DeconvDelayScript_AIinit.cpp
-    src/Script/DeconvNNLSScript_AIinit.cpp
-    src/Script/DeconvAlignScript_AIinit.cpp
-    src/Script/DeconvTrackScript_AIinit.cpp
-    src/Script/DeconvPlotScript_AIinit.cpp
-    src/Script/PathSegNNLS/PathSegmentNNLS_AIinit.cpp
+add_library(exp_public SHARED
+    public/io/exp_config_AIinit.cpp
+    public/io/raw_data_parser_AIinit.cpp
+    public/waveform/waveform_AIinit.cpp
+    public/solver/analysis_utils_AIinit.cpp
+    public/solver/deconv_common_AIinit.cpp
+    public/solver/crossing_template_AIinit.cpp
+    public/alignment/deconv_alignment_AIinit.cpp
+    public/statistics/gaussian_fit_AIinit.cpp
+    public/plot/plot_utils_AIinit.cpp
 )
 
-set(INCLUDE_DIRS
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/Algorithm
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/Detector
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/Event
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/Script
+target_include_directories(exp_public PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/public
     ${ROOT_INCLUDE_DIRS}
     ${EIGEN3_INCLUDE_DIR}
 )
+target_link_libraries(exp_public PUBLIC ${ROOT_LIBRARIES} stdc++fs)
 
-add_executable(BeamAnalysis src/main.cpp ${SOURCES})
-target_include_directories(BeamAnalysis PRIVATE ${INCLUDE_DIRS})
-target_link_libraries(BeamAnalysis PRIVATE ${ROOT_LIBRARIES} stdc++fs)
+ROOT_GENERATE_DICTIONARY(exp_dict
+    ${CMAKE_CURRENT_SOURCE_DIR}/public/model/data_model_AIinit.h
+    MODULE exp_public
+    LINKDEF ${CMAKE_CURRENT_SOURCE_DIR}/public/model/link_def_AIinit.h)
 
-ROOT_GENERATE_DICTIONARY(BeamAnalysis_dict
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/Event/DataModel.h
-    MODULE BeamAnalysis
-    LINKDEF ${CMAKE_CURRENT_SOURCE_DIR}/include/LinkDef.h)
+function(add_exp_tool target_name source_file)
+    add_executable(${target_name} ${source_file})
+    target_link_libraries(${target_name} PRIVATE exp_public)
+endfunction()
+
+add_exp_tool(exp_tracker  data/prepare/tracker_AIinit.cpp)
+add_exp_tool(exp_delay    data/prepare/delay_AIinit.cpp)
+add_exp_tool(exp_nnls     data/deconv/nnls_AIinit.cpp)
+add_exp_tool(exp_path_seg data/deconv/path_seg_AIinit.cpp)
+add_exp_tool(exp_align    data/reconstruction/align_AIinit.cpp)
+add_exp_tool(exp_track    data/reconstruction/track_AIinit.cpp)
+add_exp_tool(exp_plot     plot/plot_deconv_AIinit.cpp)
