@@ -14,32 +14,35 @@ void garfield_total_charge_gls_clipped_AIinit(const char* prepared_file, const c
 
     // ===== 1. 读取共用观测与固定的训练标定 =====
     TFile input(prepared_file, "READ");
-    if (input.IsZombie() || std::string(input.Get<TNamed>("prepare_status")->GetTitle()) != "success")
+    const auto* prepare_status = input.Get<TNamed>("prepare_status");
+    if (input.IsZombie() || !prepare_status || std::string(prepare_status->GetTitle()) != "success")
         throw std::runtime_error(std::string("Cannot use prepared observation file: ") + prepared_file);
     const auto* configuration = input.Get<TNamed>("configuration");
+    const auto* analyzed_events = input.Get<TParameter<int>>("analyzed_events");
+    const auto* training_events = input.Get<TParameter<int>>("training_events");
+    const auto* H = input.Get<TMatrixD>("H");
+    auto* observations = input.Get<TTree>("observations");
+    if (!configuration || !analyzed_events || !training_events || !H || !observations)
+        throw std::runtime_error(std::string("Missing required metadata/tree in prepared file: ") + prepared_file);
     const auto config = nlohmann::json::parse(configuration->GetTitle());
     const bool use_subtract_mean = config.at("subtractWaveResidualMean").get<bool>();
-    auto* observations = input.Get<TTree>("observations");
-    const auto* analyzed_events = input.Get<TParameter<int>>("analyzed_events");
     const int n_entries = analyzed_events->GetVal();
-    const auto* training_events = input.Get<TParameter<int>>("training_events");
     const int n_training = training_events->GetVal();
-    if (!observations || observations->GetEntries() != n_entries || n_training < 2 || n_entries - n_training < 2)
+    if (observations->GetEntries() != n_entries || n_training < 2 || n_entries - n_training < 2)
         throw std::runtime_error("Invalid prepared observations or train/validation counts");
-    const auto* H = input.Get<TMatrixD>("H");
     const int n_samples = H->GetNrows();
     total_charge::GlsChargeModel gls_model[2];
     for (int i_dir = 0; i_dir < 2; ++i_dir) {
         const auto* mat_a = input.Get<TMatrixD>(Form("A_%c", 'X' + i_dir));
         const auto* residual_mean = input.Get<TVectorD>(Form("wave_residual_mean_%c", 'X' + i_dir));
-        if (n_samples <= 0 || mat_a->GetNrows() != n_samples || mat_a->GetNcols() != kLayers ||
-            residual_mean->GetNrows() != n_samples)
-            throw std::runtime_error("Invalid prepared response dimensions");
-        const auto& mat_vwave = *input.Get<TMatrixD>(Form("Vwave_%c", 'X' + i_dir));
-        if (mat_vwave.GetNrows() != n_samples || mat_vwave.GetNcols() != n_samples)
-            throw std::runtime_error("Invalid prepared waveform covariance dimensions");
+        const auto* mat_vwave = input.Get<TMatrixD>(Form("Vwave_%c", 'X' + i_dir));
+        if (!mat_a || !residual_mean || !mat_vwave ||
+            n_samples <= 0 || mat_a->GetNrows() != n_samples || mat_a->GetNcols() != kLayers ||
+            residual_mean->GetNrows() != n_samples ||
+            mat_vwave->GetNrows() != n_samples || mat_vwave->GetNcols() != n_samples)
+            throw std::runtime_error("Invalid or missing prepared response/covariance dimensions");
         gls_model[i_dir] = total_charge::BuildGlsChargeModel(
-            *mat_a, mat_vwave, false, use_subtract_mean ? residual_mean : nullptr);
+            *mat_a, *mat_vwave, false, use_subtract_mean ? residual_mean : nullptr);
     }
 
     int event = 0;

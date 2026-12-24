@@ -73,8 +73,8 @@ root -l -b -q "$plot/garfield_strip_charge_method_plot_AIinit.C(\"$sample/glsnnl
 
 | 条件 | 数值结果 | 绘图结果 |
 |---|---|---|
-| 直入射 | [data](../../../../result/microtpc/charge/track1/data/strip/preview/normal/tau50ns/dt25ns) | [plot](../../../../result/microtpc/charge/track1/plot/strip/preview/normal/tau50ns/dt25ns) |
-| 双 20° | [data](../../../../result/microtpc/charge/track1/data/strip/preview/inclined_x20_y20/tau50ns/dt25ns) | [plot](../../../../result/microtpc/charge/track1/plot/strip/preview/inclined_x20_y20/tau50ns/dt25ns) |
+| 直入射 | [data](../../../result/sim/microtpc/charge/track1/data/strip/preview/normal/tau50ns/dt25ns) | [plot](../../../result/sim/microtpc/charge/track1/plot/strip/preview/normal/tau50ns/dt25ns) |
+| 双 20° | [data](../../../result/sim/microtpc/charge/track1/data/strip/preview/inclined_x20_y20/tau50ns/dt25ns) | [plot](../../../result/sim/microtpc/charge/track1/plot/strip/preview/inclined_x20_y20/tau50ns/dt25ns) |
 
 每个条件有 64 个验证事例。五层方法各 13 张画布，积分、峰值各 8 张。两组均验证了画布重读，原直入射联合绘图入口的 28 张画布和 72 行统计也通过回归检查。
 
@@ -84,8 +84,8 @@ root -l -b -q "$plot/garfield_strip_charge_method_plot_AIinit.C(\"$sample/glsnnl
 
 | 条件 | 数值比较 | 旧版布局汇总 |
 |---|---|---|
-| 直入射 | [comparison.root](../../../../result/microtpc/charge/track1/data/strip/normal/tau50ns/dt25ns/comparison.root) | [summary_charge_plots.root](../../../../result/microtpc/charge/track1/plot/strip/normal/tau50ns/dt25ns/summary_charge_plots.root) |
-| 双 20° | [comparison.root](../../../../result/microtpc/charge/track1/data/strip/inclined_x20_y20/tau50ns/dt25ns/comparison.root) | [summary_charge_plots.root](../../../../result/microtpc/charge/track1/plot/strip/inclined_x20_y20/tau50ns/dt25ns/summary_charge_plots.root) |
+| 直入射 | [comparison.root](../../../result/sim/microtpc/charge/track1/data/strip/normal/tau50ns/dt25ns/comparison.root) | [summary_charge_plots.root](../../../result/sim/microtpc/charge/track1/plot/strip/normal/tau50ns/dt25ns/summary_charge_plots.root) |
+| 双 20° | [comparison.root](../../../result/sim/microtpc/charge/track1/data/strip/inclined_x20_y20/tau50ns/dt25ns/comparison.root) | [summary_charge_plots.root](../../../result/sim/microtpc/charge/track1/plot/strip/inclined_x20_y20/tau50ns/dt25ns/summary_charge_plots.root) |
 
 每组输出八份数值 ROOT 文件和七份绘图 ROOT 文件。与旧版共有的 GLS signed、GLS clipped 和无权 NNLS，每组 72 行统计的样本数、偏差、样本标准差和 RMSE 逐值一致。新结果中 GLSNNLS 在直入射 X/Y 的五层和双 20° X/Y 的首末层合计 14 项单层条件下 RMSE 最低。总电荷按电子数 RMSE 比较，直入射 X 由 GLS signed 最低，其余三个条件由积分最低。
 
@@ -105,7 +105,7 @@ root -l -b -q "$plot/garfield_strip_charge_method_plot_AIinit.C(\"$sample/glsnnl
 
 ```bash
 base=analysis/sim/track
-config=simulation_dlc560/config/analysis/charge/total/normal/tau50ns/dt25ns/garfield_total_charge_analysis_AIinit.json
+config=simulation/config/reference/dlc560/analysis/charge/total/normal/tau50ns/dt25ns/garfield_total_charge_analysis_AIinit.json
 work=$(mktemp -d /tmp/track1-total.XXXXXX)
 root -l -b -q "$base/data/total/garfield_total_charge_prepare_AIinit.C(\"$config\",\"$work/data/prepared.root\")"
 root -l -b -q "$base/data/total/gls_signed/garfield_total_charge_gls_signed_AIinit.C(\"$work/data/prepared.root\",\"$work/data/gls_signed.root\")"
@@ -119,8 +119,8 @@ root -l -b -q "$base/plot/strip/garfield_strip_charge_method_plot_AIinit.C(\"$wo
 
 | 条件 | 数值结果 | 单方法图 | 旧版布局汇总 |
 |---|---|---|---|
-| 直入射 | [data](../../../../result/microtpc/charge/track1/data/total/normal/tau50ns/dt25ns) | [plot](../../../../result/microtpc/charge/track1/plot/total/normal/tau50ns/dt25ns) | [summary_charge_plots.root](../../../../result/microtpc/charge/track1/plot/total/normal/tau50ns/dt25ns/summary_charge_plots.root) |
-| 双 20° | [data](../../../../result/microtpc/charge/track1/data/total/inclined_x20_y20/tau50ns/dt25ns) | [plot](../../../../result/microtpc/charge/track1/plot/total/inclined_x20_y20/tau50ns/dt25ns) | [summary_charge_plots.root](../../../../result/microtpc/charge/track1/plot/total/inclined_x20_y20/tau50ns/dt25ns/summary_charge_plots.root) |
+| 直入射 | [data](../../../result/sim/microtpc/charge/track1/data/total/normal/tau50ns/dt25ns) | [plot](../../../result/sim/microtpc/charge/track1/plot/total/normal/tau50ns/dt25ns) | [summary_charge_plots.root](../../../result/sim/microtpc/charge/track1/plot/total/normal/tau50ns/dt25ns/summary_charge_plots.root) |
+| 双 20° | [data](../../../result/sim/microtpc/charge/track1/data/total/inclined_x20_y20/tau50ns/dt25ns) | [plot](../../../result/sim/microtpc/charge/track1/plot/total/inclined_x20_y20/tau50ns/dt25ns) | [summary_charge_plots.root](../../../result/sim/microtpc/charge/track1/plot/total/inclined_x20_y20/tau50ns/dt25ns/summary_charge_plots.root) |
 
 五种方法在每组 X/Y 各配对 5000 个验证事例。总电荷绝对 RMSE 在四个条件里均以 GLS signed 最低。分层 RMSE 的 20 个方向、角度和层组合中，NNLS 最低 14 次，GLS clipped 最低 6 次。
 

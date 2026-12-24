@@ -1,7 +1,8 @@
 #ifndef TRACK1_OBSERVED_Y_PHASE_UTILS_AIINIT_H
 #define TRACK1_OBSERVED_Y_PHASE_UTILS_AIINIT_H
 
-#include "../../../public/MatrixUtils.h"
+#include "../../../public/total_charge_solvers/nnls_solver_AIinit.h"
+#include "../../../public/total_charge_solvers/ols_solver_AIinit.h"
 
 #include <TNamed.h>
 #include <TParameter.h>
@@ -181,25 +182,14 @@ inline TVectorD solve_gls_nnls_cached(const CachedWhitener& w, const TVectorD& y
 }
 
 inline TVectorD solve_nnls27(const TMatrixD& mat_a, const TVectorD& y) {
-    constexpr int kActive = kSamples - 1;
-    TMatrixD mat_a27(kActive, kLayers);
-    TVectorD vec_y27(kActive);
-    for (int i_sample = 1; i_sample < kSamples; ++i_sample) {
-        vec_y27[i_sample - 1] = y[i_sample];
-        for (int i_layer = 0; i_layer < kLayers; ++i_layer)
-            mat_a27(i_sample - 1, i_layer) = mat_a(i_sample, i_layer);
-    }
-    const auto solved = SimAnalysis::SolveNNLSLawHanson(vec_y27, mat_a27);
-    if (!SimAnalysis::Finite(solved.first))
+    const auto solved = SimAnalysis::total_charge::SolveTotalNnls(y, mat_a, 1);
+    if (!solved.is_valid)
         throw std::runtime_error("5 层 NNLS 返回非有限解");
-    return solved.first;
+    return solved.vec_q;
 }
 
 inline TMatrixD build_ols_matrix27(const TMatrixD& mat_a) {
-    TMatrixD mat_vols(kSamples, kSamples);
-    for (int i_sample = 1; i_sample < kSamples; ++i_sample)
-        mat_vols(i_sample, i_sample) = 1.;
-    return SimAnalysis::Whiten(mat_a, mat_vols).M;
+    return SimAnalysis::total_charge::BuildOlsChargeModel(mat_a, 1).mat_m;
 }
 
 inline void compute_stats(const std::vector<double>& residuals, double& bias, double& sd, double& rmse) {

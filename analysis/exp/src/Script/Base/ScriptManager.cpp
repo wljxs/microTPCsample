@@ -39,7 +39,8 @@ bool ScriptManager::Initialize(const std::string& scriptType) {
     }
     in >> m_config;
 
-    // 统一将 deconvCommon 与 scripts[*].config 中的外部文件路径解析为规范路径（优先相对配置文件目录）
+    // 统一将 deconvCommon、scripts[*].config 与 detectors[*].badStripsFile 中的外部输入路径解析为规范路径（优先相对配置文件目录）
+    // 空值保持不变，以保留 trackFile 缺省回退 outputDir/TrackInfo.root 等原有语义；运行产物文件名不做改写。
     const std::filesystem::path configDir = std::filesystem::path(m_configFile).parent_path();
     auto resolveJsonPathKey = [&](json& obj, const char* key) {
         if (obj.is_object() && obj.contains(key) && obj[key].is_string()) {
@@ -48,16 +49,30 @@ bool ScriptManager::Initialize(const std::string& scriptType) {
         }
     };
     if (m_config.contains("deconvCommon")) {
-        resolveJsonPathKey(m_config["deconvCommon"], "matrixFile");
-        resolveJsonPathKey(m_config["deconvCommon"], "covMatrixFile");
+        auto& dc = m_config["deconvCommon"];
+        resolveJsonPathKey(dc, "matrixFile");
+        resolveJsonPathKey(dc, "crossingTemplateFile");
+        resolveJsonPathKey(dc, "trackFile");
+        resolveJsonPathKey(dc, "waveformCovFileX");
+        resolveJsonPathKey(dc, "waveformCovFileY");
+        resolveJsonPathKey(dc, "covMatrixFile");
     }
     if (m_config.contains("scripts") && m_config["scripts"].is_array()) {
         for (auto& scriptCfg : m_config["scripts"]) {
             if (scriptCfg.is_object() && scriptCfg.contains("config")) {
-                resolveJsonPathKey(scriptCfg["config"], "matrixFile");
-                resolveJsonPathKey(scriptCfg["config"], "crossingTemplateFile");
-                resolveJsonPathKey(scriptCfg["config"], "covMatrixFile");
+                auto& sc = scriptCfg["config"];
+                resolveJsonPathKey(sc, "matrixFile");
+                resolveJsonPathKey(sc, "crossingTemplateFile");
+                resolveJsonPathKey(sc, "trackFile");
+                resolveJsonPathKey(sc, "waveformCovFileX");
+                resolveJsonPathKey(sc, "waveformCovFileY");
+                resolveJsonPathKey(sc, "covMatrixFile");
             }
+        }
+    }
+    if (m_config.contains("detectors") && m_config["detectors"].is_array()) {
+        for (auto& detCfg : m_config["detectors"]) {
+            resolveJsonPathKey(detCfg, "badStripsFile");
         }
     }
 

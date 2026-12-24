@@ -2,7 +2,7 @@
 #define TRACK_TOTAL_SOLVER_AIINIT_H
 
 #include "TrackTotalTemplate_AIinit.h"
-#include "../../../../public/MatrixUtils.h"
+#include "../../../../public/total_charge_solvers/ols_solver_AIinit.h"
 #include <TDirectory.h>
 #include <TFile.h>
 #include <TMatrixD.h>
@@ -108,12 +108,10 @@ inline void record_total_reco(const TVectorD& q, Long64_t entry, TotalEvent& out
     reco_mat(entry, kLayers) = output.q_reco_total;
 }
 
-// 用 VwaveOLS（j=1..27 权重 1、j=0 权重 0）经 SimAnalysis::Whiten 求纯 OLS 重建电荷（e）。
+// 用 VwaveOLS（j=1..27 权重 1、j=0 权重 0）复用公共 OLS 方法库求纯 OLS 重建电荷（e）。
 inline TVectorD solve_total_ols(const TMatrixD& matrix_a, const TVectorD& observed) {
-    TMatrixD v_wave(kSamples, kSamples);
-    for (int time = 1; time < kSamples; ++time)
-        v_wave(time, time) = 1.;
-    return SimAnalysis::Whiten(matrix_a, v_wave).M * observed;
+    const auto model = SimAnalysis::total_charge::BuildOlsChargeModel(matrix_a, 1);
+    return SimAnalysis::total_charge::SolveTotalOls(observed, model, false).vec_q;
 }
 
 // 层内 100 均匀中点路径平均 A(28×5)：逐点折叠落格取 cellA[ix][iy] 第 l 列并平均；

@@ -11,8 +11,8 @@
 - **训练与验证划分**：正 `ne` 偶数事例训练，正 `ne` 奇数事例独立验证。验证真值仅用于评分。
 - **主要样本**：
   - `x050_070/tier0`（单层抽样，4,979 训练 / 4,989 验证）及 `tier0–4` 五层（24,897 训练 / 24,921 验证）。
-  - `x050_070_tier0_grid`（100 发射格抽样 pooled，249,148 训练 / 249,091 验证，[训练](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/pooled/training.root) · [验证](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/pooled/validation.root)）。
-  - `10x10` 雪崩库（100 库格 pooled，42,263 训练 / 42,241 验证，另有 15,596 条零增益，[训练](../../../../result/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/pooled/training.root) · [验证](../../../../result/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/pooled/validation.root)）。
+  - `x050_070_tier0_grid`（100 发射格抽样 pooled，249,148 训练 / 249,091 验证，[训练](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/pooled/training.root) · [验证](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/pooled/validation.root)）。
+  - `10x10` 雪崩库（100 库格 pooled，42,263 训练 / 42,241 验证，另有 15,596 条零增益，[训练](../../../result/sim/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/pooled/training.root) · [验证](../../../result/sim/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/pooled/validation.root)）。
 
 ## 核心结论速览
 
@@ -25,7 +25,7 @@
 
 - **MSE 分解**（`RMSE² = bias² + (n−1)/n × SD²`）：抽样从 876.29 降至 207.54 电子²，偏差平方下降占 51.1%、格内方差下降占 48.9%；雪崩库从 573.11 降至 78.50 电子²，偏差平方占 41.3%、格内方差占 58.7%。
 - **波形 RMSE（模拟幅度）**：抽样 K=0 全局/本格为 `1.519×10⁻³ / 7.066×10⁻⁴`，协方差 PCA K=3 降至 `7.080×10⁻⁵ / 3.872×10⁻⁵`；雪崩库 K=0 为 `1.068×10⁻³ / 4.100×10⁻⁴`，协方差 PCA K=3 降至 `2.672×10⁻⁵ / 2.552×10⁻⁵`。
-- 主要汇总与图：[抽样 GLS 对照](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/comparison/grid_charge_comparison.root) · [雪崩库 GLS 对照](../../../../result/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/comparison/grid_charge_comparison.root) · [抽样全格对照图](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/plots/regional/grid_comparison_plots.root) · [雪崩库全格对照图](../../../../result/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/plots/regional/grid_comparison_plots.root) · [抽样空间图](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/plots/regional/grid_maps.root) · [雪崩库空间图](../../../../result/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/plots/regional/grid_maps.root)。
+- 主要汇总与图：[抽样 GLS 对照](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/comparison/grid_charge_comparison.root) · [雪崩库 GLS 对照](../../../result/sim/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/comparison/grid_charge_comparison.root) · [抽样全格对照图](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/plots/regional/grid_comparison_plots.root) · [雪崩库全格对照图](../../../result/sim/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/plots/regional/grid_comparison_plots.root) · [抽样空间图](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070_tier0_grid/dlc560/tau50ns/dt25ns/plots/regional/grid_maps.root) · [雪崩库空间图](../../../result/sim/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/plots/regional/grid_maps.root)。
 
 ### 2. 单电荷固定权重 vs 异方差（GLS / LCMV，无额外电子学噪声）
 
@@ -37,7 +37,7 @@
 
 - 异方差模型按 25 电子分档（每档 ≥ 30 条、≥ 2 有效档），以档中心平方加权拟合半正定 `V(Q) = V₀ + Q²V₂`。10×10 雪崩库 100 个本格中仅 `y6/x4` 达到 2 个有效档。
 - 异方差 LCMV 对分档宽度敏感，消融显示 25 电子档的改善主要来自学到的协方差权重而非逐事例迭代，详见 [HISTORY.md](HISTORY.md#单电荷异方差-lcmv-历史试跑与训练口径)。
-- 产物：[tier0 异方差 GLS](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070/tier0/dlc560/tau50ns/dt25ns/gls/heteroscedastic) · [雪崩库异方差 GLS](../../../../result/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/gls/heteroscedastic)。
+- 产物：[tier0 异方差 GLS](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070/tier0/dlc560/tau50ns/dt25ns/gls/heteroscedastic) · [雪崩库异方差 GLS](../../../result/sim/microtpc/charge/singleelectron/library/10x10/dlc560/tau50ns/dt25ns/gls/heteroscedastic)。
 
 ### 3. 五层重建（`x050_070/tier0–4`，使用公共精确条件白化）
 
@@ -51,7 +51,7 @@
 | tier3 | 4,989 | 377.80 → 15.13 | 30.25 | 30.35 | 47.75 | 46.16 |
 | tier4 | 4,977 | 537.44 → 7.29 | 29.22 | 29.49 | 43.80 | 45.57 |
 
-单位为电子。产物：[精确条件基线](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070/dlc560/tau50ns/dt25ns/five_layer_exact_constraints_rerun) · [五层异方差 GLS](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070/dlc560/tau50ns/dt25ns/five_layer_heteroscedastic_gls) · [五层异方差 LCMV](../../../../result/microtpc/charge/singleelectron/sampled/layered/x050_070/dlc560/tau50ns/dt25ns/five_layer_heteroscedastic_lcmv)。
+单位为电子。产物：[精确条件基线](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070/dlc560/tau50ns/dt25ns/five_layer_exact_constraints_rerun) · [五层异方差 GLS](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070/dlc560/tau50ns/dt25ns/five_layer_heteroscedastic_gls) · [五层异方差 LCMV](../../../result/sim/microtpc/charge/singleelectron/sampled/layered/x050_070/dlc560/tau50ns/dt25ns/five_layer_heteroscedastic_lcmv)。
 
 ### 4. 增益谱、三种读出模式与 X 位置试验
 

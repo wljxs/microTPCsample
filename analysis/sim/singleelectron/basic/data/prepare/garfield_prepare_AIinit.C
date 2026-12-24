@@ -262,9 +262,13 @@ void garfield_prepare_AIinit(const char* input_file, const char* training_file, 
                 }
             }
         } else {
-            for (int i_chan = 0; i_chan < 8; ++i_chan)
+            for (int i_chan = 0; i_chan < 8; ++i_chan) {
+                if (!arr_input_waveform[i_chan] || arr_input_waveform[i_chan]->size() < 140)
+                    throw std::runtime_error(Form("Invalid raw waveform length (<140) at entry %lld, channel %d",
+                                                  i_entry, i_chan));
                 for (int i_t = 0; i_t < 28; ++i_t)
                     mat_signal[i_chan][i_t] = (i_chan < 5 ? 1. : -1.) * (*arr_input_waveform[i_chan])[5 * i_t];
+            }
         }
         if (use_neighbor_cut)
             for (int i_chan = 0; i_chan < 8; ++i_chan)

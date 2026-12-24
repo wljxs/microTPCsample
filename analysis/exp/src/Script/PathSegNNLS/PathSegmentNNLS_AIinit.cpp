@@ -152,6 +152,11 @@ struct CrossingSubZTemplate {
     fitPoints[0] = points[0];
     fitPoints[1] = points[1];
 
+    if (path.find("TODO_") != std::string::npos) {
+      std::cerr << "PathSegmentNNLS_AIinit: crossingTemplateFile is a placeholder (" << path
+                << "); generate the matching drift-field template first (do NOT substitute a 500 V matrix).\n";
+      return false;
+    }
     TFile file(path.c_str(), "READ");
     if (file.IsZombie()) {
       std::cerr << "PathSegmentNNLS_AIinit: cannot open template file " << path << '\n';

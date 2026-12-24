@@ -3,6 +3,8 @@
 
 #include "total_charge_result_AIinit.h"
 
+#include <sstream>
+
 namespace SimAnalysis {
 namespace total_charge {
 
@@ -36,37 +38,67 @@ struct FglsChargeModel {
     }
 };
 
-// 逐事例迭代 FGLS 重建。达到 max_iterations 仍未满足 charge_tolerance 时返回 is_valid=false（不静默截断）。
+// 逐事例迭代 FGLS 重建。
+// 遇到初值异常、V(Q) 非正定/分解失败、数值溢出或达到 max_iterations 未收敛时，返回 is_valid=false 并填充 status_message。
+// 成功时 objective_norm 为末轮协方差 V(Q) 下的白化残差范数 sqrt(r^T V(Q)^-1 r)（无量纲）。
 inline TotalChargeResult SolveTotalFgls(const TVectorD& vec_y, const FglsChargeModel& model,
                                         double* out_last_change = nullptr) {
     const int n_samples = model.mat_a.GetNrows();
     const int n_layers = model.mat_a.GetNcols();
     if (n_samples <= 0 || n_layers <= 0 || vec_y.GetNrows() != n_samples ||
         model.mat_m_init.GetNrows() != n_layers || model.mat_m_init.GetNcols() != n_samples ||
-        model.mat_v0.GetNrows() != n_samples || model.mat_v0.GetNcols() != n_samples ||
-        model.mat_v2.GetNrows() != n_samples || model.mat_v2.GetNcols() != n_samples ||
         model.max_iterations < 1 || !(model.charge_tolerance > 0.))
         throw std::runtime_error("SolveTotalFgls: invalid FGLS model dimensions or parameters");
+    if (!FiniteMatrix(model.mat_a) || !FiniteMatrix(model.mat_m_init))
+        throw std::runtime_error("SolveTotalFgls: A or M_init contains NaN/Inf");
+    ValidateCovarianceMatrix(model.mat_v0, n_samples, "SolveTotalFgls(V0)");
+    ValidateCovarianceMatrix(model.mat_v2, n_samples, "SolveTotalFgls(V2)");
 
     const TVectorD vec_y_corr = ApplyWaveformBias(vec_y, model.vec_bias.GetNrows() > 0 ? &model.vec_bias : nullptr);
     TVectorD vec_q = model.mat_m_init * vec_y_corr;
-    if (!Finite(vec_q))
-        return MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q, 0);
+    if (!Finite(vec_q)) {
+        if (out_last_change)
+            *out_last_change = std::numeric_limits<double>::quiet_NaN();
+        return MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q, 0, -1., "initial charge estimate is non-finite");
+    }
 
     bool is_converged = false;
     int n_updates = 0;
     double last_change = std::numeric_limits<double>::infinity();
+    ActiveWhitener last_whitener;
     for (n_updates = 1; n_updates <= model.max_iterations; ++n_updates) {
         const double q_tot = vec_q.Sum();
-        const TMatrixD mat_vwave = model.mat_v0 + (q_tot * q_tot) * model.mat_v2;
-        const GLSModel gls = model.use_exact_constraints
-                                 ? WhitenWithExactConstraints(model.mat_a, mat_vwave)
-                                 : StableWhiten(model.mat_a, mat_vwave);
-        const TVectorD vec_q_next = gls.M * vec_y_corr;
+        const double q_sq = q_tot * q_tot;
+        if (!std::isfinite(q_sq)) {
+            if (out_last_change)
+                *out_last_change = std::numeric_limits<double>::quiet_NaN();
+            std::ostringstream oss;
+            oss << "overflow in q_tot^2 at iter " << n_updates << " (q_tot=" << q_tot << ")";
+            return MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q, n_updates, -1., oss.str());
+        }
+        const TMatrixD mat_vwave = model.mat_v0 + q_sq * model.mat_v2;
+        TVectorD vec_q_next(n_layers);
+        try {
+            last_whitener = BuildActiveWhitener(mat_vwave, n_samples, "SolveTotalFgls");
+            const GLSModel gls = model.use_exact_constraints
+                                     ? WhitenWithExactConstraints(model.mat_a, mat_vwave)
+                                     : StableWhiten(model.mat_a, mat_vwave);
+            vec_q_next = gls.M * vec_y_corr;
+        } catch (const std::exception& ex) {
+            if (out_last_change)
+                *out_last_change = std::numeric_limits<double>::quiet_NaN();
+            std::ostringstream oss;
+            oss << "decomposition failed at iter " << n_updates << " (q_tot=" << q_tot << "): " << ex.what();
+            TotalChargeResult fail = MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q, n_updates, -1., oss.str());
+            fail.is_valid = false;
+            return fail;
+        }
         if (!Finite(vec_q_next)) {
             if (out_last_change)
                 *out_last_change = std::numeric_limits<double>::quiet_NaN();
-            return MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q_next, n_updates);
+            std::ostringstream oss;
+            oss << "non-finite charge update at iter " << n_updates << " (q_tot=" << q_tot << ")";
+            return MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q_next, n_updates, -1., oss.str());
         }
         last_change = (vec_q_next - vec_q).NormInf();
         vec_q = vec_q_next;
@@ -77,11 +109,18 @@ inline TotalChargeResult SolveTotalFgls(const TVectorD& vec_y, const FglsChargeM
     }
     if (out_last_change)
         *out_last_change = last_change;
-    TotalChargeResult res = MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q,
-                                                  is_converged ? n_updates : model.max_iterations);
-    if (!is_converged)
+    const TVectorD vec_res = vec_y_corr - model.mat_a * vec_q;
+    const double white_norm = ComputeWhitenedResidualNorm(vec_res, last_whitener);
+    if (!is_converged) {
+        std::ostringstream oss;
+        oss << "did not converge within " << model.max_iterations << " iterations (last_change=" << last_change
+            << ", tol=" << model.charge_tolerance << ")";
+        TotalChargeResult res = MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q,
+                                                      model.max_iterations, white_norm, oss.str());
         res.is_valid = false;
-    return res;
+        return res;
+    }
+    return MakeTotalChargeResult(vec_y_corr, model.mat_a, vec_q, n_updates, white_norm);
 }
 
 }  // namespace total_charge

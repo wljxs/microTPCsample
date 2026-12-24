@@ -20,7 +20,7 @@ root -l -b -q 'analysis/exp/macro/build_exp_matrix_AIinit.C("data/sim/raw_adc_fu
 | --- | --- | --- |
 | Tracker 径迹 | `TrackAnalysis` | 原始波形 → `TrackInfo.root` |
 | 定时标定 | `DeconvDelayScript_AIinit` | 塑闪 `t1` + 前沿定时标定 → `DeconvDelay_t0.root` |
-| 逐条 NNLS | `DeconvNNLSScript_AIinit` | 默认纯 Lawson–Hanson NNLS；配置中指定 `covMatrixFile` 时启用协方差白化 → `DeConvInfo.root` |
+| 逐条 NNLS | `DeconvNNLSScript_AIinit` | 默认纯 Lawson–Hanson NNLS；配置中指定 `waveformCovFileX` / `waveformCovFileY` 时启用协方差白化 → `DeConvInfo.root` |
 | 选簇与 DUT 对齐 | `DeconvAlignScript_AIinit` | 支持 `alignmentMaxMaxAmp`（按事例）与 `alignmentMaxClusterAmp`（按簇）以及 `alignmentMinimizerTolerance` → `DeconvAligned_t0.root` |
 | 径迹拟合与残差 | `DeconvTrackScript_AIinit` | **默认使用纯电荷加权 WLS（`trackFitMethod = "wls"`）**；配置设为 `"cov"` 时使用逐层协方差+偏差拟合 → `DeconvAnalysis_t0.root` |
 | 诊断绘图 | `DeconvPlotScript_AIinit` | 读取 `DeconvAnalysis_t0.root` + `DeConvInfo.root` → `DeconvPlots_t0.root` |
@@ -31,7 +31,8 @@ root -l -b -q 'analysis/exp/macro/build_exp_matrix_AIinit.C("data/sim/raw_adc_fu
 
 - `config/M0/{250,500}/`、`config/M1/{250,500}/`、`config/fitpoint/`：来自 `analysis_t_AIinit4`（默认 `trackFitMethod = "wls"`）。
 - `config/aiinit2/`：来自 `analysis_t_AIinit2` 的 `config334_t.json`、`config338_t.json`（已显式设置 `"trackFitMethod": "cov"` 以复现原口径）。
-- 配置文件中的相对路径（`rawFile`、`geometryMapFile`、`matrixFile`、`crossingTemplateFile`、`covMatrixFile`）统一由 `ScriptManager` 优先按**配置文件所在目录**解析（并兼容回退到当前工作目录）。
+- 配置文件中的相对路径（`rawFile`、`geometryMapFile`、`matrixFile`、`crossingTemplateFile`、`trackFile`、`waveformCovFileX/Y`、`detectors[*].badStripsFile`）统一由 `ScriptManager` 优先按**配置文件所在目录**解析（空值保持默认产物回退语义，并兼容回退到当前工作目录）。
+- `analyze_run_t_AIinit.sh` 按配置所属方法目录自动分目录存放结果（`result/exp/M0/338t/`、`M1/338t/`、`aiinit2/338t/`、`fitpoint/<cfg>/`，也可传第 4 参数覆盖），且 `tracker → delay → nnls/pathseg → align → track → plot` 单步共用同一输出目录。注意同一输出目录内不要混跑普通 `nnls` 与 `pathseg`（两者均写 `DeConvInfo.root`）。
 
 ## 最短复跑命令
 

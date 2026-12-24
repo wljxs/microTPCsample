@@ -411,7 +411,8 @@ inline Metrics CorrelationMetrics(const TMatrixD& mat_cov) {
 inline std::pair<TVectorD, double> SolveNNLSLawHanson(const TVectorD& vec_waveform,
                                                       const TMatrixD& mat_a,
                                                       double tolerance = 1.e-12,
-                                                      int max_iterations = 10000) {
+                                                      int max_iterations = 10000,
+                                                      int* out_iterations = nullptr) {
     const int n_rows = mat_a.GetNrows(), n_cols = mat_a.GetNcols();
     TVectorD vec_x(n_cols);
     const TMatrixD mat_a_t(TMatrixD::kTransposed, mat_a);
@@ -489,6 +490,8 @@ inline std::pair<TVectorD, double> SolveNNLSLawHanson(const TVectorD& vec_wavefo
         }
         vec_w = mat_a_t * (vec_waveform - mat_a * vec_x);
     }
+    if (out_iterations)
+        *out_iterations = n_iterations;
     TVectorD vec_residual = vec_waveform - mat_a * vec_x;
     return {vec_x, std::sqrt(vec_residual.Norm2Sqr())};
 }
